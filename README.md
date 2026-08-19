@@ -96,4 +96,4 @@ Game ini dibangun dengan efisiensi kode tingkat tinggi untuk memastikan performa
 
 ## 🕹️ Mainkan Game
 Klik tautan berikut untuk langsung mencoba game ini di browser Anda:
-[Mainkan Neon Worm Game Disini](https://tandev-cmyk.github.io/Neo-Maze-Engine-by-TANDev/)
+[Mainkan Labirin Disini](https://tandev-cmyk.github.io/Neo-Maze-Engine-by-TANDev/)
