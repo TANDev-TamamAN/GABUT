@@ -93,3 +93,7 @@ Game ini dibangun dengan efisiensi kode tingkat tinggi untuk memastikan performa
 1. Unduh atau klon repositori ini.
 2. Buka berkas `index.html` menggunakan peramban modern (Chrome, Edge, Firefox, dll.).
 3. Siapkan mental Anda, dan buktikan bahwa Anda cukup pintar untuk menyelesaikannya.
+
+## 🕹️ Mainkan Game
+Klik tautan berikut untuk langsung mencoba game ini di browser Anda:
+[Mainkan Neon Worm Game Disini](https://tandev-cmyk.github.io/Neo-Maze-Engine-by-TANDev/)
