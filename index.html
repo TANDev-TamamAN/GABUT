@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neo Maze 37 by TANDev</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body id="mainBody">
+
+    <h1>Neo Maze Engine by TANDev</h1>
+
+    <div id="gameContainer">
+        <!-- PANEL KONTROL & MODALITAS FITUR -->
+        <div id="controlsPanel" class="panel">
+            <div class="hud-text" style="text-align:center; font-weight:bold; color:#00d2ff">PILIH MODALITAS</div>
+            <button id="btnNormal" class="active-mode" onclick="switchMode('normal')">1-4. Klasik Prosedural</button>
+            <button id="btnHoror" onclick="switchMode('horor')">5-8. Horor & Perangkap</button>
+            <button id="btnMulti" onclick="switchMode('multi')">9. Dua Pemain (Local)</button>
+            <button id="btnSciFi" onclick="switchMode('scifi')">10-14. Efek Kompas & Sci-Fi</button>
+            <button id="btnEksperimen" onclick="switchMode('eksperimen')">15-20. Dimensi Ekstrem</button>
+            <button id="btnRaycast" onclick="switchMode('raycast')">21. Pseudo-3D Doom Mode</button>
+            <button id="btnAlam" onclick="switchMode('alam')">22-26. Cuaca & Melodi</button>
+            <button id="btnGila" onclick="switchMode('gila')">27-37. Pembalik Gravitasi</button>
+            <div style="border-top: 1px solid #2d2d3d; padding-top: 5px;">
+                <p class="hud-text" style="font-size:11px; margin:2px 0;">[W,A,S,D / Panah] Bergerak</p>
+                <p class="hud-text" style="font-size:11px; margin:2px 0;">[Spasi] Pasang Bom Dinding</p>
+                <p class="hud-text" style="font-size:11px; margin:2px 0;">[H] Pakai Kompas / Hint Path</p>
+                <p class="hud-text" style="font-size:11px; margin:2px 0;">[R] Acak Ulang Labirin</p>
+            </div>
+        </div>
+
+        <!-- CANVAS UTAMA -->
+        <div>
+            <div class="status-bar">
+                <div>LVL: <span id="txtLevel" class="highlight">1</span></div>
+                <div>SKOR: <span id="txtScore" class="highlight">0</span></div>
+                <div>KOIN: <span id="txtCoins" class="highlight">0</span></div>
+                <div>STATUS: <span id="txtStatus" style="color:#00ffd2">READY</span></div>
+            </div>
+            <canvas id="mazeCanvas" width="440" height="440"></canvas>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px; margin-top:10px;">
+                <div>
+                    <span class="hud-text" style="font-size:11px;">HP / Perisai:</span>
+                    <div class="bar-container"><div id="hpBar" class="bar-fill"></div></div>
+                </div>
+                <div>
+                    <span class="hud-text" style="font-size:11px;">Oksigen Air:</span>
+                    <div class="bar-container"><div id="oxygenBar" class="bar-fill"></div></div>
+                </div>
+                <div>
+                    <span class="hud-text" style="font-size:11px;">Stok Bom:</span>
+                    <div class="bar-container"><div id="bombBar" class="bar-fill"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL TOKO UPGRADE & RADAR -->
+        <div id="shopPanel" class="panel">
+            <div class="hud-text" style="text-align:center; font-weight:bold; color:#ffeb3b">TOKO UPGRADE (Koin)</div>
+            <button onclick="buyUpgrade('speed')">👟 Sepatu Lari (+Speed) <br><span style="font-size:10px;color:#aaa">Harga: 5 Koin</span></button>
+            <button onclick="buyUpgrade('radar')">📡 Radar Kunci (Hint) <br><span style="font-size:10px;color:#aaa">Harga: 3 Koin</span></button>
+            <button onclick="buyUpgrade('bomb')">💣 Isi Ulang Bom (+1) <br><span style="font-size:10px;color:#aaa">Harga: 2 Koin</span></button>
+            <button onclick="buyUpgrade('hp')">❤️ Isi Darah / HP <br><span style="font-size:10px;color:#aaa">Harga: 4 Koin</span></button>
+            
+            <div style="background:#09090d; padding:10px; border-radius:6px; border:1px solid #222; margin-top:auto;">
+                <div class="hud-text" style="font-size:11px; color:#888; text-transform:uppercase;">Info Telemetri Mesin:</div>
+                <div id="telemetryData" class="hud-text" style="font-size:10px; color:#44ff44; font-family:monospace; margin-top:5px;">
+                    Mode: Klasik Prosedural<br>
+                    Engine: HTML5 Canvas 2D<br>
+                    Aset Eksternal: NOL (0% PNG)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
