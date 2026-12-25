@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AETHERIA NEXUS — Portal Game Web Eksklusif</title>
+
+  <!-- Tipografi Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Ikon Vektor Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-void: #04050a;
+      --bg-surface: rgba(15, 19, 34, 0.72);
+      --border-glass: rgba(255, 255, 255, 0.09);
+      --border-glow: rgba(0, 240, 255, 0.45);
+      --gold: #f5c542;
+      --gold-glow: rgba(245, 197, 66, 0.35);
+      --cyan: #00f0ff;
+      --purple: #9d4edd;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+
+      --gutter-x: clamp(1rem, 4vw, 5rem);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      position: relative;
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    /* Latar Belakang Partikel & Aurora */
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      width: clamp(260px, 45vw, 620px);
+      height: clamp(260px, 45vw, 620px);
+      border-radius: 50%;
+      filter: blur(clamp(80px, 12vw, 145px));
+      z-index: -2;
+      opacity: 0.24;
+      pointer-events: none;
+    }
+
+    .glow-1 { top: -120px; left: -100px; background: var(--purple); }
+    .glow-2 { bottom: -120px; right: -100px; background: var(--cyan); }
+    .glow-3 { top: 38%; left: 32%; background: var(--gold); opacity: 0.12; }
+
+    /* NAVBAR RESPONSIF */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      background: rgba(4, 5, 10, 0.84);
+      border-bottom: 1px solid var(--border-glass);
+      padding: calc(0.85rem + var(--safe-top)) var(--gutter-x) 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+      font-weight: 900;
+      letter-spacing: clamp(1px, 0.2vw, 2.5px);
+      background: linear-gradient(90deg, var(--gold), #ffffff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      color: var(--gold);
+      filter: drop-shadow(0 0 10px var(--gold-glow));
+      flex-shrink: 0;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1 1 240px;
+      max-width: 440px;
+      justify-content: flex-end;
+    }
+
+    .search-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-wrapper i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
+
+    .search-wrapper input {
+      width: 100%;
+      min-height: 42px;
+      padding: 0.65rem 1rem 0.65rem 2.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-family: inherit;
+      font-size: clamp(0.85rem, 1.4vw, 0.92rem);
+      outline: none;
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .search-wrapper input:focus {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.06);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.2);
+    }
+
+    /* HERO SECTION */
+    .hero {
+      padding: clamp(2rem, 5vw, 4rem) var(--gutter-x) clamp(1rem, 2.5vw, 1.75rem);
+      text-align: center;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .vip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.38rem 0.95rem;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(245, 197, 66, 0.16), rgba(0, 240, 255, 0.12));
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      color: var(--gold);
+      font-size: clamp(0.68rem, 1.2vw, 0.78rem);
+      font-weight: 700;
+      letter-spacing: clamp(1px, 0.15vw, 1.8px);
+      text-transform: uppercase;
+      margin-bottom: clamp(0.9rem, 2vw, 1.25rem);
+      box-shadow: 0 0 25px rgba(245, 197, 66, 0.15);
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.65rem, 4.8vw, 3.55rem);
+      font-weight: 900;
+      line-height: 1.16;
+      margin-bottom: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: clamp(0.9rem, 1.8vw, 1.06rem);
+      line-height: 1.65;
+      max-width: 68ch;
+      margin: 0 auto;
+    }
+
+    /* FILTER BAR */
+    .filter-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: clamp(0.45rem, 1.2vw, 0.75rem);
+      padding: clamp(1rem, 2.5vw, 1.75rem) var(--gutter-x);
+    }
+
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 42px;
+      padding: 0.55rem clamp(0.95rem, 2vw, 1.35rem);
+      border-radius: 999px;
+      border: 1px solid var(--border-glass);
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: clamp(0.8rem, 1.4vw, 0.9rem);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(157, 78, 221, 0.25));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.22);
+    }
+
+    @media (hover: hover) {
+      .filter-btn:hover,
+      .filter-btn.active {
+        transform: translateY(-2px);
+      }
+    }
+
+    /* GRID ARENA MULTI-PERANGKAT */
+    .arena-container {
+      padding: 0.5rem var(--gutter-x) clamp(3rem, 7vw, 5rem);
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+      gap: clamp(1.1rem, 2.4vw, 2.2rem);
+    }
+
+    /* Tablet & layar terbuka (foldable / tablet / laptop kecil) */
+    @media (min-width: 768px) {
+      .game-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1120px) {
+      .game-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1520px) {
+      .game-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    /* KARTU SLOT GAME */
+    .game-card {
+      position: relative;
+      border-radius: clamp(18px, 2.2vw, 24px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transform-style: preserve-3d;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .game-card:active {
+      transform: scale(0.99);
+    }
+
+    @media (hover: hover) {
+      .game-card:hover {
+        border-color: var(--gold);
+        box-shadow: 0 22px 50px -12px rgba(0, 240, 255, 0.2), 0 0 28px rgba(245, 197, 66, 0.14);
+      }
+    }
+
+    .card-banner {
+      position: relative;
+      height: clamp(150px, 22vw, 205px);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 25%, rgba(0, 240, 255, 0.2), rgba(157, 78, 221, 0.2) 55%, rgba(10, 13, 25, 0.96) 100%);
+    }
+
+    .card-banner.banner-puzzle {
+      background: radial-gradient(circle at 70% 25%, rgba(245, 197, 66, 0.22), rgba(157, 78, 221, 0.22) 60%, rgba(10, 13, 25, 0.96) 100%);
+    }
+
+    .card-banner.banner-slot {
+      background: radial-gradient(circle at 50% 25%, rgba(157, 78, 221, 0.24), rgba(0, 240, 255, 0.15) 60%, rgba(10, 13, 25, 0.96) 100%);
+    }
+
+    .banner-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 19, 34, 1) 5%, transparent 72%);
+    }
+
+    .card-badge {
+      position: absolute;
+      top: clamp(10px, 1.5vw, 16px);
+      left: clamp(10px, 1.5vw, 16px);
+      z-index: 2;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(4, 5, 10, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+      font-size: clamp(0.66rem, 1.1vw, 0.72rem);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .card-tier {
+      position: absolute;
+      top: clamp(10px, 1.5vw, 16px);
+      right: clamp(10px, 1.5vw, 16px);
+      z-index: 2;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(245, 197, 66, 0.18);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(245, 197, 66, 0.5);
+      color: var(--gold);
+      font-size: clamp(0.66rem, 1.1vw, 0.72rem);
+      font-weight: 800;
+    }
+
+    .play-trigger {
+      position: relative;
+      z-index: 3;
+      width: clamp(54px, 7vw, 68px);
+      height: clamp(54px, 7vw, 68px);
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #ff9e00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #05060b;
+      box-shadow: 0 0 32px rgba(245, 197, 66, 0.7);
+      opacity: 0.92;
+      transform: scale(0.95);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+    }
+
+    @media (hover: hover) {
+      .game-card:hover .play-trigger {
+        opacity: 1;
+        transform: scale(1.08);
+      }
+    }
+
+    .card-content {
+      padding: clamp(1.1rem, 2.2vw, 1.5rem);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.4px;
+    }
+
+    .card-desc {
+      font-size: clamp(0.84rem, 1.35vw, 0.92rem);
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 1.2rem;
+    }
+
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: clamp(0.76rem, 1.2vw, 0.84rem);
+      font-weight: 600;
+    }
+
+    .path-indicator {
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(0.7rem, 1.1vw, 0.78rem);
+      word-break: break-all;
+    }
+
+    .launch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--gold);
+      transition: transform 0.25s ease;
+    }
+
+    @media (hover: hover) {
+      .game-card:hover .launch-label {
+        transform: translateX(4px);
+      }
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: clamp(2rem, 5vw, 3rem) 1.25rem;
+      border-radius: 20px;
+      border: 1px dashed var(--border-glass);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: clamp(0.88rem, 1.5vw, 1rem);
+      display: none;
+    }
+
+    /* THEATER MODE (LAYAR MAIN GAME) */
+    .theater-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(3, 4, 8, 0.97);
+      backdrop-filter: blur(24px);
+      display: none;
+      flex-direction: column;
+      padding: calc(0.75rem + var(--safe-top)) calc(0.9rem + var(--safe-right)) calc(0.75rem + var(--safe-bottom)) calc(0.9rem + var(--safe-left));
+      gap: 0.65rem;
+    }
+
+    @media (min-width: 768px) {
+      .theater-overlay {
+        padding: calc(1rem + var(--safe-top)) calc(2.5% + var(--safe-right)) calc(1rem + var(--safe-bottom)) calc(2.5% + var(--safe-left));
+        gap: 0.85rem;
+      }
+    }
+
+    .theater-overlay.active {
+      display: flex;
+      animation: theaterFade 0.22s ease;
+    }
+
+    @keyframes theaterFade {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .theater-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem 1rem;
+    }
+
+    .theater-info {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .theater-info h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.95rem, 2vw, 1.2rem);
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theater-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .btn-theater {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 38px;
+      padding: 0.45rem clamp(0.65rem, 1.5vw, 1rem);
+      border-radius: 10px;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-family: inherit;
+      font-size: clamp(0.76rem, 1.2vw, 0.85rem);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-theater:hover {
+      background: var(--cyan);
+      color: #000;
+      border-color: var(--cyan);
+    }
+
+    .btn-theater.close:hover {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    .theater-frame {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: clamp(12px, 1.8vw, 18px);
+      background: #000;
+      box-shadow: 0 0 50px rgba(0, 240, 255, 0.14);
+    }
+
+    /* Layar pendek / mode landscape HP atau foldable */
+    @media (max-height: 540px) and (orientation: landscape) {
+      .hero {
+        padding-top: 1.25rem;
+        padding-bottom: 0.5rem;
+      }
+
+      .hero h1 {
+        font-size: 1.5rem;
+      }
+
+      .card-banner {
+        height: 130px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Efek Cahaya Aurora & Kanvas Partikel Latar Belakang -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- NAVBAR RESPONSIF -->
+  <header>
+    <a href="#" class="brand">
+      <i data-lucide="crown" class="brand-icon"></i>
+      AETHERIA NEXUS
+    </a>
+
+    <div class="nav-controls">
+      <div class="search-wrapper">
+        <i data-lucide="search"></i>
+        <input type="text" id="searchInput" placeholder="Cari game di koleksi..." autocomplete="off" />
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="vip-pill">
+      <i data-lucide="sparkles" style="width: 15px; height: 15px;"></i>
+      Next-Gen Web Arcade Suite
+    </div>
+    <h1>Arena Game <span>Tanpa Batas</span></h1>
+    <p>
+      Pilih dan mainkan koleksi game HTML5 eksklusif langsung di peramban dengan tampilan layar penuh berkecepatan tinggi.
+    </p>
+  </section>
+
+  <!-- TOMBOL FILTER KATEGORI -->
+  <nav class="filter-bar" aria-label="Filter Kategori Game">
+    <button class="filter-btn active" data-filter="all">
+      <i data-lucide="layout-grid" style="width: 16px; height: 16px;"></i>
+      Semua Game
+    </button>
+    <button class="filter-btn" data-filter="arcade">
+      <i data-lucide="gamepad-2" style="width: 16px; height: 16px;"></i>
+      Arcade
+    </button>
+    <button class="filter-btn" data-filter="puzzle">
+      <i data-lucide="compass" style="width: 16px; height: 16px;"></i>
+      Labirin &amp; Puzzle
+    </button>
+  </nav>
+
+  <!-- PEMBUKA ARENA GRID GAME -->
+  <main class="arena-container">
+    <div class="game-grid" id="gameGrid">
+      <!-- SLOT 1: LABIRIN -->
+      <div class="game-card"
+           data-tilt
+           data-tilt-max="7"
+           data-tilt-speed="400"
+           data-tilt-glare
+           data-tilt-max-glare="0.22"
+           data-category="puzzle"
+           data-title="Labirin"
+           data-url="Labirin/index.html"
+           onclick="openGame(this)">
+        <div class="card-banner banner-puzzle">
+          <span class="card-badge">Puzzle</span>
+          <span class="card-tier">★ VIP</span>
+          <div class="banner-gradient"></div>
+          <div class="play-trigger">
+            <i data-lucide="play" style="width: 26px; height: 26px; fill: currentColor;"></i>
+          </div>
+        </div>
+        <div class="card-content">
+          <div>
+            <h3 class="card-title">Labirin</h3>
+            <p class="card-desc">Uji ketajaman logika dan navigasi Anda untuk menembus lorong labirin penuh misteri.</p>
+          </div>
+          <div class="card-footer">
+            <span class="path-indicator">/Labirin/index.html</span>
+            <span class="launch-label">Mainkan <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLOT 2: LAGA CACING -->
+      <div class="game-card"
+           data-tilt
+           data-tilt-max="7"
+           data-tilt-speed="400"
+           data-tilt-glare
+           data-tilt-max-glare="0.22"
+           data-category="arcade"
+           data-title="Laga Cacing"
+           data-url="Laga-Cacing/index.html"
+           onclick="openGame(this)">
+        <div class="card-banner">
+          <span class="card-badge">Arcade</span>
+          <span class="card-tier">🔥 HOT</span>
+          <div class="banner-gradient"></div>
+          <div class="play-trigger">
+            <i data-lucide="play" style="width: 26px; height: 26px; fill: currentColor;"></i>
+          </div>
+        </div>
+        <div class="card-content">
+          <div>
+            <h3 class="card-title">Laga Cacing</h3>
+            <p class="card-desc">Kuasai arena pertempuran klasik, kumpulkan energi, dan jadilah penguasa terpanjang.</p>
+          </div>
+          <div class="card-footer">
+            <span class="path-indicator">/Laga-Cacing/index.html</span>
+            <span class="launch-label">Mainkan <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLOT 3: NEON WORM -->
+      <div class="game-card"
+           data-tilt
+           data-tilt-max="7"
+           data-tilt-speed="400"
+           data-tilt-glare
+           data-tilt-max-glare="0.22"
+           data-category="arcade"
+           data-title="Neon Worm"
+           data-url="Neon-Worm/index.html"
+           onclick="openGame(this)">
+        <div class="card-banner">
+          <span class="card-badge">Arcade</span>
+          <span class="card-tier">⚡ PRO</span>
+          <div class="banner-gradient"></div>
+          <div class="play-trigger">
+            <i data-lucide="play" style="width: 26px; height: 26px; fill: currentColor;"></i>
+          </div>
+        </div>
+        <div class="card-content">
+          <div>
+            <h3 class="card-title">Neon Worm</h3>
+            <p class="card-desc">Aksi cacing bercahaya neon futuristik dengan kecepatan refleks tinggi di dunia siber.</p>
+          </div>
+          <div class="card-footer">
+            <span class="path-indicator">/Neon-Worm/index.html</span>
+            <span class="launch-label">Mainkan <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLOT 4: TEMPLATE GAME BARU -->
+      <div class="game-card"
+           data-tilt
+           data-tilt-max="7"
+           data-tilt-speed="400"
+           data-tilt-glare
+           data-tilt-max-glare="0.22"
+           data-category="arcade"
+           data-title="Slot Ekspansi"
+           data-url="Nama-Folder-Baru/index.html"
+           onclick="openGame(this)">
+        <div class="card-banner banner-slot">
+          <span class="card-badge">Segera Hadir</span>
+          <span class="card-tier">✦ NEW</span>
+          <div class="banner-gradient"></div>
+          <div class="play-trigger">
+            <i data-lucide="play" style="width: 26px; height: 26px; fill: currentColor;"></i>
+          </div>
+        </div>
+        <div class="card-content">
+          <div>
+            <h3 class="card-title">Slot Ekspansi</h3>
+            <p class="card-desc">Salin blok kode kartu ini dan ubah atribut data-url ke folder game HTML5 baru Anda.</p>
+          </div>
+          <div class="card-footer">
+            <span class="path-indicator">/Nama-Folder-Baru/index.html</span>
+            <span class="launch-label">Mainkan <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        Tidak ada game yang cocok dengan filter atau kata kunci pencarian Anda.
+      </div>
+    </div>
+  </main>
+
+  <!-- THEATER MODE OVERLAY (LAYAR MAIN GAME) -->
+  <div class="theater-overlay" id="theaterOverlay">
+    <div class="theater-header">
+      <div class="theater-info">
+        <i data-lucide="gamepad-2" style="color: var(--cyan); width: 22px; height: 22px; flex-shrink: 0;"></i>
+        <h2 id="theaterTitle">Nama Game</h2>
+      </div>
+      <div class="theater-controls">
+        <button class="btn-theater" onclick="reloadGame()" title="Muat Ulang Game">
+          <i data-lucide="rotate-ccw" style="width: 16px; height: 16px;"></i>
+          Muat Ulang
+        </button>
+        <button class="btn-theater" onclick="toggleFullscreen()" title="Layar Penuh">
+          <i data-lucide="maximize" style="width: 16px; height: 16px;"></i>
+          Layar Penuh
+        </button>
+        <button class="btn-theater close" onclick="closeGame()" title="Tutup Game">
+          <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+          Tutup
+        </button>
+      </div>
+    </div>
+    <iframe class="theater-frame" id="theaterFrame" src="" allow="fullscreen; autoplay" allowfullscreen></iframe>
+  </div>
+
+  <!-- Efek 3D Tilt Interaktif (diaktifkan hanya pada perangkat pointer/hover) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+
+  <script>
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+
+    if (window.VanillaTilt && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      VanillaTilt.init(document.querySelectorAll('[data-tilt]'));
+    }
+
+    const overlay = document.getElementById('theaterOverlay');
+    const frame = document.getElementById('theaterFrame');
+    const titleEl = document.getElementById('theaterTitle');
+    const searchInput = document.getElementById('searchInput');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.game-card');
+    const emptyState = document.getElementById('emptyState');
+
+    let currentGameUrl = '';
+    let activeCategory = 'all';
+
+    function applyFilters() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const cat = card.getAttribute('data-category');
+        const title = card.getAttribute('data-title').toLowerCase();
+        const desc = card.querySelector('.card-desc').textContent.toLowerCase();
+
+        const matchesCategory = activeCategory === 'all' || cat === activeCategory;
+        const matchesKeyword = !keyword || title.includes(keyword) || desc.includes(keyword);
+
+        const shouldShow = matchesCategory && matchesKeyword;
+        card.style.display = shouldShow ? 'flex' : 'none';
+        if (shouldShow) visibleCount += 1;
+      });
+
+      emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    function openGame(card) {
+      currentGameUrl = card.getAttribute('data-url');
+      const gameTitle = card.getAttribute('data-title');
+      titleEl.textContent = gameTitle;
+      frame.src = currentGameUrl;
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function reloadGame() {
+      if (!currentGameUrl) return;
+      frame.src = '';
+      requestAnimationFrame(() => {
+        frame.src = currentGameUrl;
+      });
+    }
+
+    function closeGame() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      overlay.classList.remove('active');
+      frame.src = '';
+      currentGameUrl = '';
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('active')) {
+        closeGame();
+      }
+    });
+
+    function toggleFullscreen() {
+      const target = frame.requestFullscreen ? frame : overlay;
+      if (!document.fullscreenElement) {
+        (target.requestFullscreen ? target.requestFullscreen() : overlay.requestFullscreen()).catch(err => {
+          alert(`Mode layar penuh tidak didukung: ${err.message}`);
+        });
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.getAttribute('data-filter');
+        applyFilters();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+
+    // Animasi Partikel Bintang Melayang (menyesuaikan jumlah partikel dengan lebar layar)
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initParticles();
+    }
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 1.8 + 0.4;
+        this.speedX = (Math.random() - 0.5) * 0.35;
+        this.speedY = (Math.random() - 0.5) * 0.35;
+        this.color = Math.random() > 0.5 ? 'rgba(0, 240, 255, 0.45)' : 'rgba(245, 197, 66, 0.4)';
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+      }
+      draw() {
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      const count = window.innerWidth < 600 ? 30 : window.innerWidth < 1200 ? 50 : 75;
+      particles = Array.from({ length: count }, () => new Particle());
+      if (prefersReducedMotion) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => p.draw());
+      }
+    }
+
+    function animateParticles() {
+      if (prefersReducedMotion) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+    resizeCanvas();
+    animateParticles();
+  </script>
+</body>
+</html>
