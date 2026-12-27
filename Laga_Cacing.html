@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="screen-orientation" content="landscape" />
+  <meta name="x5-orientation" content="landscape" />
+  <title>Laga Cacing — by TANDev</title>
+  <style>
+    /* ======================================================================
+       1. RESET & TEMA LANDSCAPE MULTI-PERANGKAT
+       ====================================================================== */
+    :root {
+      --bg-dark: #090c14;
+      --panel-bg: #1e1e24;
+      --accent-gold: #ffcc00;
+      --accent-cyan: #00f0ff;
+      --accent-green: #2ecc71;
+      --accent-blue: #3498db;
+      --accent-red: #ff3355;
+      --text-main: #ffffff;
+      --text-muted: #cbd5e1;
+      --ui-scale: 1;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #111;
+      color: var(--text-main);
+      touch-action: none;
+    }
+
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+    }
+
+    /* ======================================================================
+       2. BLOKIR TOTAL MODE PORTRAIT (TIDAK BISA DIMAINKAN SAAT PORTRAIT)
+       ====================================================================== */
+    #portraitBlock {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #070a12;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 12px;
+    }
+
+    body.is-portrait #portraitBlock {
+      display: flex;
+    }
+
+    body.is-portrait .overlay,
+    body.is-portrait #hud,
+    body.is-portrait .modal {
+      display: none !important;
+    }
+
+    /* ======================================================================
+       3. OVERLAY MENU, LOADING & GAME OVER
+       ====================================================================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: calc(8px + var(--safe-top)) calc(12px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(12px + var(--safe-left));
+      background: rgba(18, 18, 20, 0.55);
+      backdrop-filter: blur(4px);
+    }
+
+    .overlay.active {
+      display: flex;
+    }
+
+    #loadingScreen {
+      z-index: 40;
+      background: #0b0e17;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border: 2px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: clamp(12px, 2.5vw, 24px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 3.2vw, 2.35rem);
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+      line-height: 1.1;
+    }
+
+    .author-text {
+      font-size: clamp(0.8rem, 1.4vw, 1rem);
+      color: var(--accent-cyan);
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+    }
+
+    .highscore-tag {
+      display: inline-block;
+      font-size: clamp(0.75rem, 1.2vw, 0.88rem);
+      color: #fde68a;
+      background: rgba(255, 204, 0, 0.14);
+      border: 1px solid rgba(255, 204, 0, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: clamp(8px, 1.5vw, 12px);
+      margin-bottom: 8px;
+      border-radius: 12px;
+      border: 2px solid #55555c;
+      background: #2a2a32;
+      color: #fff;
+      text-align: center;
+      font-size: clamp(0.85rem, 1.5vw, 1.05rem);
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-gold);
+    }
+
+    button {
+      padding: clamp(7px, 1.3vw, 11px) clamp(10px, 1.8vw, 14px);
+      border-radius: 12px;
+      border: none;
+      font-size: clamp(0.78rem, 1.35vw, 0.98rem);
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    .btn-play {
+      width: 100%;
+      background: var(--accent-green);
+      box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+      margin-bottom: 6px;
+    }
+
+    .btn-blue {
+      background: var(--accent-blue);
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.25);
+    }
+
+    .btn-purple {
+      background: #8b5cf6;
+    }
+
+    .btn-amber {
+      background: #f59e0b;
+      color: #111827;
+    }
+
+    .btn-slate {
+      background: #374151;
+      border: 1px solid #6b7280;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .preview-box {
+      background: #14141a;
+      border: 1px solid rgba(52, 152, 219, 0.4);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    #skinPreviewCanvas {
+      width: 100%;
+      height: 92px;
+      border-radius: 8px;
+      background: #0b0e17;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .info-notes {
+      text-align: left;
+      font-size: clamp(0.7rem, 1.15vw, 0.8rem);
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    .info-notes li {
+      margin-left: 14px;
+      margin-bottom: 3px;
+    }
+
+    /* ======================================================================
+       4. HUD (SKOR & MINIMAP DI KIRI ATAS, PERINGKAT & KONTROL DI KANAN ATAS)
+       ====================================================================== */
+    #hud {
+      position: fixed;
+      inset: 0;
+      padding: calc(8px + var(--safe-top)) calc(10px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(10px + var(--safe-left));
+      z-index: 10;
+      display: none;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    #hud.active {
+      display: flex;
+    }
+
+    .hud-top-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .stats-card {
+      background: rgba(30, 30, 36, 0.85);
+      border: 1.5px solid rgba(255, 204, 0, 0.5);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: clamp(0.72rem, 1.3vw, 0.95rem);
+      font-weight: bold;
+      line-height: 1.35;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Minimap di KIRI ATAS di bawah skor */
+    #minimapBox {
+      width: clamp(82px, 11vw, 120px);
+      height: clamp(82px, 11vw, 120px);
+      background: rgba(20, 20, 45, 0.78);
+      border: 2px solid #00ffff;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #minimapCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #comboTag {
+      display: none;
+      background: linear-gradient(90deg, #ff9900, #ff0055);
+      color: #fff;
+      font-size: clamp(0.68rem, 1.1vw, 0.82rem);
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    #buffsWrap {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .buff-pill {
+      display: none;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #22d3ee;
+      color: #67e8f9;
+      font-size: clamp(0.65rem, 1vw, 0.76rem);
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .hud-top-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .hud-btn-group {
+      display: flex;
+      gap: 5px;
+      pointer-events: auto;
+    }
+
+    .mini-icon-btn {
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+      background: rgba(30, 30, 36, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    #leaderboard {
+      background: rgba(30, 30, 36, 0.85);
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--accent-blue);
+      min-width: clamp(106px, 16vw, 175px);
+      max-width: 190px;
+    }
+
+    #leaderboard h3 {
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+      font-size: clamp(0.7rem, 1.15vw, 0.9rem);
+    }
+
+    #leaders {
+      font-size: clamp(0.66rem, 1.05vw, 0.82rem);
+      margin-left: 14px;
+      line-height: 1.3;
+    }
+
+    #leaders li {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ======================================================================
+       5. MODAL (SKINS, SETTINGS, PAUSE)
+       ====================================================================== */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      background: rgba(18, 18, 20, 0.88);
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #1e1e24;
+      padding: clamp(14px, 2.5vw, 24px);
+      border-radius: 14px;
+      border: 2px solid var(--accent-blue);
+      text-align: center;
+    }
+
+    .modal-content h2 {
+      color: var(--accent-blue);
+      margin-bottom: 12px;
+      font-size: clamp(1rem, 2vw, 1.45rem);
+    }
+
+    .skin-options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .skin-opt {
+      margin: 0;
+      padding: 7px 4px;
+      font-size: clamp(0.72rem, 1.2vw, 0.88rem);
+      border: 2px solid transparent;
+    }
+
+    .skin-opt.selected {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px #00ffff;
+    }
+
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pattern-btn.active-pat {
+      outline: 2px solid var(--accent-gold);
+      background: #1d4ed8;
+    }
+
+    .setting-item {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .setting-item label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-weight: bold;
+      font-size: clamp(0.78rem, 1.3vw, 0.92rem);
+    }
+
+    .setting-item input[type="range"],
+    .setting-item select {
+      width: 100%;
+      padding: 7px 9px;
+      background: #2a2a32;
+      border: 2px solid #55555c;
+      color: #fff;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    /* Penyesuaian khusus layar HP kecil & layar sangat pendek */
+    @media (max-width: 640px), (max-height: 440px) {
+      .menu-grid {
+        grid-template-columns: 1fr 0.85fr;
+        gap: 10px;
+      }
+      #skinPreviewCanvas {
+        height: 64px;
+      }
+      .info-notes {
+        display: none;
+      }
+      .panel {
+        padding: 10px 12px;
+      }
+      button {
+        padding: 6px 8px;
+        border-radius: 9px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .menu-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .preview-box {
+        padding: 6px;
+      }
+      #skinPreviewCanvas {
+        height: 54px;
+        margin-bottom: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Blokir Mode Portrait: Tidak bisa dimainkan sampai diputar ke Landscape -->
+  <div id="portraitBlock">
+    <div style="font-size: 2.6rem;">🔄📱</div>
+    <h2 style="color: var(--accent-gold); font-size: 1.25rem;">Wajib Mode Landscape</h2>
+    <p style="max-width: 310px; color: var(--text-muted); font-size: 0.88rem;">
+      Permainan dikunci dalam mode landscape dan tidak dapat dimainkan pada posisi portrait. Putar HP Anda secara mendatar.
+    </p>
+    <button id="lockOrientationBtn" class="btn-blue">🔒 Kunci ke Landscape</button>
+  </div>
+
+  <!-- Loading -->
+  <div id="loadingScreen" class="overlay active">
+    <h1>LAGA CACING</h1>
+    <p style="color: var(--text-muted); font-size: 0.88rem;">Menyiapkan arena & suara...</p>
+  </div>
+
+  <!-- Menu Utama -->
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <div class="menu-grid">
+        <div>
+          <h1>🐛 LAGA CACING</h1>
+          <div class="author-text">by TANDev</div>
+          <div class="highscore-tag">🏆 Rekor: <span id="menuHighscore">0</span></div>
+
+          <input type="text" id="playerName" maxlength="15" placeholder="Masukkan Nama" />
+          <button id="playBtn" class="btn-play">▶ PLAY</button>
+
+          <div class="btn-grid-2">
+            <button id="skinBtn" class="btn-purple">🎨 SKINS</button>
+            <button id="settingBtn" class="btn-blue">⚙ SETTINGS</button>
+          </div>
+
+          <div class="btn-grid-3">
+            <button id="menuFullscreenBtn" class="btn-slate">⛶ Fullscreen</button>
+            <button id="menuRotateBtn" class="btn-slate">🔄 Landscape</button>
+            <button id="menuMuteBtn" class="btn-slate">🔊 Suara</button>
+          </div>
+        </div>
+
+        <div class="preview-box">
+          <canvas id="skinPreviewCanvas" width="240" height="92"></canvas>
+          <ul class="info-notes">
+            <li><strong>Gerak:</strong> Arahkan mouse / joystick kiri.</li>
+            <li><strong>Boost:</strong> Tahan Klik Kiri / Space / tombol BOOST.</li>
+            <li><strong>Dash Rahasia:</strong> Tekan Shift / Klik Kanan / tombol DASH.</li>
+            <li><strong>Orb Spesial:</strong> 🛡️ Shield, 🧲 Magnet, ⚡ 2x Skor.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal SKINS -->
+  <div id="skinModal" class="modal">
+    <div class="modal-content">
+      <h2>🎨 PILIH WARNA & CORAK</h2>
+      <div class="skin-options">
+        <button class="skin-opt selected" data-color="#00ffff" style="background:#00ffff; color:#000;">Cyan</button>
+        <button class="skin-opt" data-color="#ff00ff" style="background:#ff00ff;">Magenta</button>
+        <button class="skin-opt" data-color="#00ff00" style="background:#00ff00; color:#000;">Lime</button>
+        <button class="skin-opt" data-color="#ffff00" style="background:#ffff00; color:#000;">Yellow</button>
+        <button class="skin-opt" data-color="#ff3300" style="background:#ff3300;">Red</button>
+        <button class="skin-opt" data-color="#ff9900" style="background:#ff9900; color:#000;">Orange</button>
+        <button class="skin-opt" data-color="#9900ff" style="background:#9900ff;">Purple</button>
+        <button class="skin-opt" data-color="#ffffff" style="background:#ffffff; color:#000;">White</button>
+      </div>
+
+      <div class="pattern-grid">
+        <button type="button" class="pattern-btn btn-slate active-pat" data-pattern="stripes">Belang</button>
+        <button type="button" class="pattern-btn btn-slate" data-pattern="dots">Polkadot</button>
+        <button type="button" class="pattern-btn btn-slate" data-pattern="rainbow">Pelangi</button>
+      </div>
+
+      <button id="closeSkinBtn" class="btn-play" style="margin:0;">Kembali</button>
+    </div>
+  </div>
+
+  <!-- Modal SETTINGS -->
+  <div id="settingModal" class="modal">
+    <div class="modal-content">
+      <h2>⚙️ PENGATURAN</h2>
+      <div class="setting-item">
+        <label><span>🔊 Efek Suara (SFX)</span><span id="sfxLabel">80%</span></label>
+        <input type="range" id="sfxRange" min="0" max="100" value="80" />
+      </div>
+      <div class="setting-item">
+        <label><span>🎵 Musik Synth Latar</span><span id="musicLabel">35%</span></label>
+        <input type="range" id="musicRange" min="0" max="100" value="35" />
+      </div>
+      <div class="setting-item">
+        <label><span>👾 Efek Cahaya Arena</span></label>
+        <select id="graphicQuality">
+          <option value="high">Tinggi (Menyala ON)</option>
+          <option value="low">Rendah (Menyala OFF - Lancar)</option>
+        </select>
+      </div>
+      <button id="closeSettingBtn" class="btn-play" style="margin:0;">Simpan</button>
+    </div>
+  </div>
+
+  <!-- Modal PAUSE -->
+  <div id="pauseModal" class="modal">
+    <div class="modal-content" style="max-width: 340px;">
+      <h2>⏸ JEDA</h2>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button id="resumeBtn" class="btn-play" style="margin:0;">▶ Lanjutkan</button>
+        <button id="pauseRestartBtn" class="btn-blue">↻ Ulangi</button>
+        <button id="pauseMenuBtn" class="btn-slate">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-top-left">
+      <div class="stats-card">
+        <div class="stats-row">
+          <div>⭐ Skor: <span id="score">0</span></div>
+          <div>🏆 Lv: <span id="level">1</span></div>
+          <div>⚡ Boost: <span id="boost">100%</span></div>
+        </div>
+      </div>
+
+      <!-- Peta (Minimap) di KIRI ATAS di bawah skor -->
+      <div id="minimapBox">
+        <canvas id="minimapCanvas" width="120" height="120"></canvas>
+      </div>
+
+      <div id="comboTag">🔥 COMBO x2</div>
+      <div id="buffsWrap">
+        <div id="buffShield" class="buff-pill">🛡️ SHIELD</div>
+        <div id="buffMagnet" class="buff-pill">🧲 MAGNET <span id="magnetSec">0s</span></div>
+        <div id="buffDouble" class="buff-pill">⚡ 2X <span id="doubleSec">0s</span></div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="hud-btn-group">
+        <button id="hudMuteBtn" class="mini-icon-btn">🔊</button>
+        <button id="hudFullscreenBtn" class="mini-icon-btn">⛶</button>
+        <button id="hudPauseBtn" class="mini-icon-btn">⏸</button>
+      </div>
+      <div id="leaderboard">
+        <h3>Leaderboard</h3>
+        <ol id="leaders"></ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over -->
+  <div id="gameOver" class="overlay">
+    <div class="panel" style="max-width: 380px; text-align: center;">
+      <h1 style="color: #ff4757;">GAME OVER</h1>
+      <h2 id="finalScore" style="margin: 6px 0;">Score : 0</h2>
+      <p style="color: var(--accent-gold); font-size: 0.85rem; margin-bottom: 12px;">
+        Rekor: <span id="finalHighscore">0</span> • Lv: <span id="finalLevel">1</span>
+      </p>
+      <button id="reviveBtn" class="btn-amber" style="width: 100%; margin-bottom: 8px;">
+        ⚡ Bangkit Sekali Lagi (+Shield)
+      </button>
+      <div class="btn-grid-2" style="margin:0;">
+        <button id="restartBtn" class="btn-play" style="margin:0;">Main Lagi</button>
+        <button id="gameOverMenuBtn" class="btn-slate">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kanvas Utama -->
+  <canvas id="gameCanvas"></canvas>
+
+  <script>
+    /* ======================================================================
+       1. ELEMEN DOM & KONFIGURASI GLOBAL
+       ====================================================================== */
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const miniCanvas = document.getElementById("minimapCanvas");
+    const miniCtx = miniCanvas.getContext("2d");
+    const previewCanvas = document.getElementById("skinPreviewCanvas");
+    const previewCtx = previewCanvas.getContext("2d");
+
+    const loadingScreen = document.getElementById("loadingScreen");
+    const menu = document.getElementById("menu");
+    const hud = document.getElementById("hud");
+    const gameOverScreen = document.getElementById("gameOver");
+    const pauseModal = document.getElementById("pauseModal");
+    const skinModal = document.getElementById("skinModal");
+    const settingModal = document.getElementById("settingModal");
+
+    const playBtn = document.getElementById("playBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const reviveBtn = document.getElementById("reviveBtn");
+    const gameOverMenuBtn = document.getElementById("gameOverMenuBtn");
+
+    const scoreEl = document.getElementById("score");
+    const finalScoreEl = document.getElementById("finalScore");
+    const finalHighscoreEl = document.getElementById("finalHighscore");
+    const finalLevelEl = document.getElementById("finalLevel");
+    const leadersEl = document.getElementById("leaders");
+    const boostEl = document.getElementById("boost");
+    const levelEl = document.getElementById("level");
+    const comboTagEl = document.getElementById("comboTag");
+
+    const MAP_WIDTH = 3000;
+    const MAP_HEIGHT = 3000;
+    const TOTAL_BOTS = 15;
+    const wormRadius = 12;
+
+    /* ======================================================================
+       2. AUDIO PROSEDURAL (WEB AUDIO API — 100% KODE, TANPA FILE EKSTERNAL)
+       ====================================================================== */
+    const SynthAudio = (() => {
+      let actx = null;
+      let musicGain = null;
+      let sfxGain = null;
+      let timer = null;
+      let step = 0;
+      let muted = false;
+      let sfxVol = 0.8;
+      let musicVol = 0.35;
+
+      const melody = [261.63, 329.63, 392.0, 523.25, 440.0, 392.0, 329.63, 293.66];
+      const bass = [130.81, 130.81, 174.61, 196.0];
+
+      function init() {
+        if (!actx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          actx = new AC();
+          musicGain = actx.createGain();
+          sfxGain = actx.createGain();
+          musicGain.connect(actx.destination);
+          sfxGain.connect(actx.destination);
+          updateGain();
+        }
+        if (actx.state === "suspended") actx.resume().catch(() => {});
+        return actx;
+      }
+
+      function updateGain() {
+        if (!actx || !musicGain || !sfxGain) return;
+        const t = actx.currentTime;
+        musicGain.gain.setTargetAtTime(muted ? 0 : musicVol * 0.2, t, 0.04);
+        sfxGain.gain.setTargetAtTime(muted ? 0 : sfxVol * 0.45, t, 0.04);
+      }
+
+      function playEat(combo = 1) {
+        const c = init();
+        if (!c || muted || sfxVol <= 0) return;
+        const t = c.currentTime;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        const extra = Math.min(combo, 8) * 30;
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(440 + extra, t);
+        osc.frequency.exponentialRampToValueAtTime(780 + extra, t + 0.075);
+        g.gain.setValueAtTime(0.32, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(t);
+        osc.stop(t + 0.09);
+      }
+
+      function playPowerup() {
+        const c = init();
+        if (!c || muted || sfxVol <= 0) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const t = c.currentTime + i * 0.05;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.25, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          osc.connect(g);
+          g.connect(sfxGain);
+          osc.start(t);
+          osc.stop(t + 0.14);
+        });
+      }
+
+      function playDash() {
+        const c = init();
+        if (!c || muted || sfxVol <= 0) return;
+        const t = c.currentTime;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(210, t);
+        osc.frequency.exponentialRampToValueAtTime(660, t + 0.15);
+        g.gain.setValueAtTime(0.22, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(t);
+        osc.stop(t + 0.17);
+      }
+
+      function playBoom() {
+        const c = init();
+        if (!c || muted || sfxVol <= 0) return;
+        const t = c.currentTime;
+        const len = Math.floor(c.sampleRate * 0.3);
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        }
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.55, t);
+        g.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+        src.connect(g);
+        g.connect(sfxGain);
+        src.start(t);
+      }
+
+      function startLoop() {
+        init();
+        if (timer) return;
+        timer = setInterval(() => {
+          if (!actx || muted || musicVol <= 0 || !gameActive || gamePaused || isPortrait) return;
+          const t = actx.currentTime;
+          if (step % 2 === 0) {
+            const bOsc = actx.createOscillator();
+            const bG = actx.createGain();
+            bOsc.type = "sine";
+            bOsc.frequency.setValueAtTime(bass[(step / 2) % bass.length], t);
+            bG.gain.setValueAtTime(0.32, t);
+            bG.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            bOsc.connect(bG);
+            bG.connect(musicGain);
+            bOsc.start(t);
+            bOsc.stop(t + 0.23);
+          }
+          const mOsc = actx.createOscillator();
+          const mG = actx.createGain();
+          mOsc.type = "triangle";
+          mOsc.frequency.setValueAtTime(melody[step % melody.length], t);
+          mG.gain.setValueAtTime(0.14, t);
+          mG.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+          mOsc.connect(mG);
+          mG.connect(musicGain);
+          mOsc.start(t);
+          mOsc.stop(t + 0.16);
+          step++;
+        }, 190);
+      }
+
+      return {
+        init,
+        playEat,
+        playPowerup,
+        playDash,
+        playBoom,
+        startLoop,
+        setSfx: (v) => { sfxVol = v; updateGain(); },
+        setMusic: (v) => { musicVol = v; updateGain(); },
+        toggleMute: () => { muted = !muted; init(); updateGain(); return muted; },
+        isMuted: () => muted
+      };
+    })();
+
+    /* ======================================================================
+       3. STATE & ORIENTASI LANDSCAPE
+       ====================================================================== */
+    let isPortrait = false;
+    let gameActive = false;
+    let gamePaused = false;
+    let canRevive = true;
+
+    let score = 0;
+    let currentLevel = 1;
+    let comboCount = 0;
+    let comboTimer = 0;
+    let survivalTimer = 0;
+    let lastTime = 0;
+
+    let playerColorInner = "#00ffff";
+    let playerColorOuter = "#0033aa";
+    let playerPattern = "stripes";
+    let playerGlow = true;
+    let highscore = parseInt(localStorage.getItem("neonWormHighscore") || "0", 10);
+
+    let magnetActive = true;
+    let magnetRadius = 150;
+    let magnetSpeed = 8;
+    let shieldActive = false;
+    let magnetBuffTimer = 0;
+    let doubleBuffTimer = 0;
+    let powerupTimer = 5;
+    let powerups = [];
+
+    let dashTimer = 0;
+    let dashCooldown = 0;
+
+    let worm = [];
+    let wormLength = 40;
+    let foods = [];
+    let bots = [];
+    let particles = [];
+    let floatingTexts = [];
+    let shakeIntensity = 0;
+
+    let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    let camera = { x: 0, y: 0 };
+    let isBoosting = false;
+    let boostEnergy = 100;
+
+    let joystick = {
+      x: 90,
+      y: window.innerHeight - 90,
+      radius: 42,
+      stickX: 90,
+      stickY: window.innerHeight - 90,
+      stickRadius: 17,
+      active: false,
+      pointerId: null
+    };
+
+    let boostButton = {
+      x: window.innerWidth - 62,
+      y: window.innerHeight - 145,
+      radius: 28,
+      active: false,
+      pointerId: null
+    };
+
+    let dashButton = {
+      x: window.innerWidth - 122,
+      y: window.innerHeight - 82,
+      radius: 25,
+      active: false,
+      pointerId: null
+    };
+
+    class NeonParticle {
+      constructor(x, y, color, scale = 1) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 4 + 2;
+        this.speedX = (Math.random() * 2 - 1) * (Math.random() * 4 + 2) * scale;
+        this.speedY = (Math.random() * 2 - 1) * (Math.random() * 4 + 2) * scale;
+        this.color = color;
+        this.alpha = 1;
+        this.decay = Math.random() * 0.02 + 0.015;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.alpha -= this.decay;
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.alpha);
+        if (playerGlow) {
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = this.color;
+        }
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function createExplosion(x, y, color, count = 15, scale = 1) {
+      const total = playerGlow ? count : Math.ceil(count * 0.5);
+      for (let i = 0; i < total; i++) {
+        particles.push(new NeonParticle(x, y, color, scale));
+      }
+    }
+
+    function addFloatingText(x, y, text, color = "#fde047") {
+      floatingTexts.push({ x, y, text, color, alpha: 1 });
+    }
+
+    function checkOrientation() {
+      const wasPortrait = isPortrait;
+      isPortrait = window.innerHeight > window.innerWidth;
+      document.body.classList.toggle("is-portrait", isPortrait);
+
+      if (isPortrait) {
+        isBoosting = false;
+        joystick.active = false;
+        boostButton.active = false;
+        dashButton.active = false;
+        if (gameActive && !gamePaused) {
+          gamePaused = true;
+        }
+      } else if (wasPortrait && gameActive && gamePaused && !pauseModal.classList.contains("active")) {
+        gamePaused = false;
+        lastTime = performance.now();
+        requestAnimationFrame(animate);
+      }
+    }
+
+    window.addEventListener("load", () => {
+      checkOrientation();
+      resizeCanvas();
+      const menuHighEl = document.getElementById("menuHighscore");
+      if (menuHighEl) menuHighEl.innerText = highscore;
+      setTimeout(() => {
+        if (loadingScreen) loadingScreen.classList.remove("active");
+        if (menu) menu.classList.add("active");
+        drawSkinPreview();
+      }, 350);
+    });
+
+    window.addEventListener("resize", () => {
+      checkOrientation();
+      resizeCanvas();
+      drawSkinPreview();
+    });
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Ukuran kontrol menyesuaikan lebar layar (HP kecil vs tablet/laptop)
+      const isSmall = w < 640 || h < 420;
+      joystick.radius = isSmall ? 34 : 46;
+      joystick.stickRadius = isSmall ? 14 : 19;
+      joystick.x = isSmall ? 68 : 100;
+      joystick.y = h - (isSmall ? 68 : 105);
+      if (!joystick.active) {
+        joystick.stickX = joystick.x;
+        joystick.stickY = joystick.y;
+      }
+
+      boostButton.radius = isSmall ? 23 : 32;
+      boostButton.x = w - (isSmall ? 48 : 70);
+      boostButton.y = h - (isSmall ? 112 : 175);
+
+      dashButton.radius = isSmall ? 21 : 28;
+      dashButton.x = w - (isSmall ? 102 : 142);
+      dashButton.y = h - (isSmall ? 62 : 95);
+    }
+
+    async function lockLandscape() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape");
+        }
+      } catch (_) {}
+      checkOrientation();
+      resizeCanvas();
+    }
+
+    async function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById("lockOrientationBtn").addEventListener("click", lockLandscape);
+    document.getElementById("menuRotateBtn").addEventListener("click", lockLandscape);
+    document.getElementById("menuFullscreenBtn").addEventListener("click", toggleFullscreen);
+    document.getElementById("hudFullscreenBtn").addEventListener("click", toggleFullscreen);
+
+    function refreshMuteText() {
+      const m = SynthAudio.isMuted();
+      document.getElementById("menuMuteBtn").innerText = m ? "🔇 Bisukan" : "🔊 Suara";
+      document.getElementById("hudMuteBtn").innerText = m ? "🔇" : "🔊";
+    }
+    document.getElementById("menuMuteBtn").addEventListener("click", () => {
+      SynthAudio.toggleMute();
+      refreshMuteText();
+    });
+    document.getElementById("hudMuteBtn").addEventListener("click", () => {
+      SynthAudio.toggleMute();
+      refreshMuteText();
+    });
+
+    /* ======================================================================
+       4. PREVIEW SKIN & CORAK
+       ====================================================================== */
+    function getPlayerColors(idx, nowMs = 0) {
+      if (playerPattern === "rainbow") {
+        const h1 = (nowMs * 0.12 + idx * 9) % 360;
+        const h2 = (h1 + 60) % 360;
+        return { inner: `hsl(${h1}, 100%, 58%)`, outer: `hsl(${h2}, 90%, 28%)` };
+      }
+      if (playerPattern === "dots") {
+        const dot = idx % 4 === 0;
+        return {
+          inner: dot ? "#ffffff" : playerColorInner,
+          outer: dot ? playerColorInner : playerColorOuter
+        };
+      }
+      const isEven = Math.floor(idx / 2) % 2 === 0;
+      return {
+        inner: isEven ? playerColorInner : playerColorOuter,
+        outer: isEven ? playerColorOuter : playerColorInner
+      };
+    }
+
+    function drawSkinPreview() {
+      if (!previewCtx) return;
+      const w = previewCanvas.width;
+      const h = previewCanvas.height;
+      previewCtx.clearRect(0, 0, w, h);
+      for (let i = 14; i >= 0; i--) {
+        const px = 45 + i * 11;
+        const py = h / 2 + Math.sin(Date.now() * 0.005 + i * 0.45) * 10;
+        const r = i === 0 ? 11 : Math.max(6, 10 - i * 0.22);
+        const c = getPlayerColors(i, Date.now());
+        const g = previewCtx.createRadialGradient(-r * 0.2 + px, -r * 0.2 + py, r * 0.1, px, py, r);
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.28, c.inner);
+        g.addColorStop(1, c.outer);
+        previewCtx.beginPath();
+        previewCtx.arc(px, py, r, 0, Math.PI * 2);
+        previewCtx.fillStyle = g;
+        previewCtx.fill();
+      }
+      requestAnimationFrame(drawSkinPreview);
+    }
+
+    /* ======================================================================
+       5. INPUT KONTROL (MOUSE, KEYBOARD & TOUCH)
+       ====================================================================== */
+    function triggerDash() {
+      if (!gameActive || gamePaused || isPortrait) return;
+      if (dashCooldown <= 0 && boostEnergy >= 35) {
+        boostEnergy -= 35;
+        dashTimer = 0.22;
+        dashCooldown = 1.6;
+        shakeIntensity = 6;
+        SynthAudio.playDash();
+        if (worm[0]) {
+          createExplosion(worm[0].x, worm[0].y, "#fde047", 16, 1.3);
+          addFloatingText(worm[0].x, worm[0].y - 16, "⚡ DASH!", "#fde047");
+        }
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (isPortrait) return;
+      if (e.key === "Escape" || e.key.toLowerCase() === "p") {
+        if (gameActive) togglePause();
+      } else if (e.code === "Space") {
+        if (gameActive && !gamePaused && boostEnergy > 5) isBoosting = true;
+      } else if (e.key === "Shift") {
+        triggerDash();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space") isBoosting = false;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (isPortrait || gamePaused || joystick.active) return;
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    window.addEventListener("mousedown", (e) => {
+      if (isPortrait || !gameActive || gamePaused) return;
+      if (e.button === 2) triggerDash();
+      else if (e.button === 0 && boostEnergy > 5) isBoosting = true;
+    });
+
+    window.addEventListener("mouseup", (e) => {
+      if (e.button === 0) isBoosting = false;
+    });
+
+    window.addEventListener("contextmenu", (e) => {
+      if (gameActive) e.preventDefault();
+    });
+
+    window.addEventListener("touchstart", (e) => {
+      if (isPortrait || !gameActive || gamePaused) return;
+      const rect = canvas.getBoundingClientRect();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        const tx = t.clientX - rect.left;
+        const ty = t.clientY - rect.top;
+
+        if (getDist(tx, ty, joystick.x, joystick.y) <= joystick.radius + 22) {
+          joystick.active = true;
+          joystick.pointerId = t.identifier;
+          handleJoystickMove(tx, ty);
+        } else if (getDist(tx, ty, boostButton.x, boostButton.y) <= boostButton.radius + 12) {
+          boostButton.active = true;
+          boostButton.pointerId = t.identifier;
+          if (boostEnergy > 10) isBoosting = true;
+        } else if (getDist(tx, ty, dashButton.x, dashButton.y) <= dashButton.radius + 12) {
+          dashButton.active = true;
+          dashButton.pointerId = t.identifier;
+          triggerDash();
+        } else {
+          mouse.x = tx;
+          mouse.y = ty;
+        }
+      }
+    }, { passive: false });
+
+    window.addEventListener("touchmove", (e) => {
+      if (isPortrait || gamePaused) return;
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      for (let i = 0; i < e.touches.length; i++) {
+        const t = e.touches[i];
+        const tx = t.clientX - rect.left;
+        const ty = t.clientY - rect.top;
+        if (joystick.active && t.identifier === joystick.pointerId) {
+          handleJoystickMove(tx, ty);
+        } else if (!joystick.active && t.identifier !== boostButton.pointerId && t.identifier !== dashButton.pointerId) {
+          mouse.x = tx;
+          mouse.y = ty;
+        }
+      }
+    }, { passive: false });
+
+    function handleJoystickMove(tx, ty) {
+      let dx = tx - joystick.x;
+      let dy = ty - joystick.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > joystick.radius) {
+        dx = (dx / dist) * joystick.radius;
+        dy = (dy / dist) * joystick.radius;
+      }
+      joystick.stickX = joystick.x + dx;
+      joystick.stickY = joystick.y + dy;
+      mouse.x = window.innerWidth / 2 + (dx / joystick.radius) * 300;
+      mouse.y = window.innerHeight / 2 + (dy / joystick.radius) * 300;
+    }
+
+    window.addEventListener("touchend", (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === joystick.pointerId) {
+          joystick.active = false;
+          joystick.pointerId = null;
+          joystick.stickX = joystick.x;
+          joystick.stickY = joystick.y;
+        }
+        if (t.identifier === boostButton.pointerId) {
+          boostButton.active = false;
+          boostButton.pointerId = null;
+          isBoosting = false;
+        }
+        if (t.identifier === dashButton.pointerId) {
+          dashButton.active = false;
+          dashButton.pointerId = null;
+        }
+      }
+    });
+
+    /* ======================================================================
+       6. START, SPAWN TERPISAH (ANTI-TUMPUK DI TENGAH), SKOR & POWER-UP
+       ====================================================================== */
+    function startGame() {
+      if (isPortrait) return;
+      canRevive = true;
+      gamePaused = false;
+      eksekusiStartGame();
+    }
+
+    function eksekusiStartGame() {
+      if (isPortrait) return;
+      if (menu) menu.classList.remove("active");
+      if (gameOverScreen) gameOverScreen.classList.remove("active");
+      if (pauseModal) pauseModal.classList.remove("active");
+      if (hud) hud.classList.add("active");
+
+      score = 0;
+      currentLevel = 1;
+      comboCount = 0;
+      comboTimer = 0;
+      survivalTimer = 0;
+      shieldActive = false;
+      magnetBuffTimer = 0;
+      doubleBuffTimer = 0;
+      dashTimer = 0;
+      dashCooldown = 0;
+      powerupTimer = 4;
+      powerups = [];
+      floatingTexts = [];
+      particles = [];
+      shakeIntensity = 0;
+
+      if (scoreEl) scoreEl.innerText = score;
+      if (levelEl) levelEl.innerText = currentLevel;
+      wormLength = 40;
+      boostEnergy = 100;
+      if (boostEl) boostEl.innerText = "100%";
+      isBoosting = false;
+      updateBuffUI();
+
+      // Posisi awal player agak bergeser dari tengah dan tubuh terentang lurus ke kiri
+      const startX = MAP_WIDTH / 2 - 220;
+      const startY = MAP_HEIGHT / 2;
+      worm = [];
+      for (let i = 0; i < wormLength; i++) {
+        worm.push({ x: startX - i * 3, y: startY });
+      }
+      mouse.x = window.innerWidth / 2 + 120;
+      mouse.y = window.innerHeight / 2;
+
+      foods = [];
+      for (let i = 0; i < 300; i++) spawnFood();
+      spawnPowerup();
+
+      bots = [];
+      for (let i = 0; i < TOTAL_BOTS; i++) {
+        spawnBot(i);
+      }
+
+      updateLeaderboard();
+      SynthAudio.startLoop();
+      lastTime = performance.now();
+      gameActive = true;
+      requestAnimationFrame(animate);
+    }
+
+    function togglePause() {
+      if (!gameActive || isPortrait) return;
+      gamePaused = !gamePaused;
+      if (gamePaused) {
+        isBoosting = false;
+        pauseModal.classList.add("active");
+      } else {
+        pauseModal.classList.remove("active");
+        lastTime = performance.now();
+        requestAnimationFrame(animate);
+      }
+    }
+
+    document.getElementById("hudPauseBtn").addEventListener("click", togglePause);
+    document.getElementById("resumeBtn").addEventListener("click", togglePause);
+    document.getElementById("pauseRestartBtn").addEventListener("click", startGame);
+    document.getElementById("pauseMenuBtn").addEventListener("click", backToMenu);
+    gameOverMenuBtn.addEventListener("click", backToMenu);
+
+    function backToMenu() {
+      gameActive = false;
+      gamePaused = false;
+      hud.classList.remove("active");
+      pauseModal.classList.remove("active");
+      gameOverScreen.classList.remove("active");
+      menu.classList.add("active");
+      const menuHighEl = document.getElementById("menuHighscore");
+      if (menuHighEl) menuHighEl.innerText = highscore;
+    }
+
+    function addScore(pts, wx = null, wy = null) {
+      const mult = doubleBuffTimer > 0 ? 2 : 1;
+      const comboMult = comboCount >= 10 ? 2 : comboCount >= 5 ? 1.5 : 1;
+      const total = Math.round(pts * mult * comboMult);
+      score += total;
+      if (scoreEl) scoreEl.innerText = score;
+      if (wx !== null && wy !== null && total >= 15) {
+        addFloatingText(wx, wy - 12, `+${total}`, doubleBuffTimer > 0 ? "#38bdf8" : "#fde047");
+      }
+      checkLevelAndHighscore();
+    }
+
+    function spawnFood() {
+      const foodTypes = ["donut", "cherry", "cookie", "neon_dot"];
+      const randomType = foodTypes[Math.floor(Math.random() * foodTypes.length)];
+      foods.push({
+        x: Math.random() * MAP_WIDTH,
+        y: Math.random() * MAP_HEIGHT,
+        radius: randomType === "donut" ? 10 : (randomType === "cherry" ? 8 : 7),
+        type: randomType,
+        color: `hsl(${Math.random() * 360}, 100%, 60%)`
+      });
+    }
+
+    function spawnPowerup() {
+      const types = ["shield", "magnet", "double"];
+      powerups.push({
+        type: types[Math.floor(Math.random() * types.length)],
+        x: 200 + Math.random() * (MAP_WIDTH - 400),
+        y: 200 + Math.random() * (MAP_HEIGHT - 400),
+        radius: 15,
+        pulse: 0
+      });
+    }
+
+    function applyPowerup(type) {
+      SynthAudio.playPowerup();
+      const h = worm[0];
+      if (type === "shield") {
+        shieldActive = true;
+        if (h) {
+          createExplosion(h.x, h.y, "#38bdf8", 20);
+          addFloatingText(h.x, h.y - 18, "🛡️ SHIELD!", "#38bdf8");
+        }
+      } else if (type === "magnet") {
+        magnetBuffTimer = 10;
+        if (h) {
+          createExplosion(h.x, h.y, "#f472b6", 20);
+          addFloatingText(h.x, h.y - 18, "🧲 MAGNET!", "#f472b6");
+        }
+      } else if (type === "double") {
+        doubleBuffTimer = 10;
+        if (h) {
+          createExplosion(h.x, h.y, "#facc15", 20);
+          addFloatingText(h.x, h.y - 18, "⚡ 2X SKOR!", "#facc15");
+        }
+      }
+      updateBuffUI();
+    }
+
+    function updateBuffUI() {
+      const sEl = document.getElementById("buffShield");
+      const mEl = document.getElementById("buffMagnet");
+      const dEl = document.getElementById("buffDouble");
+      if (sEl) sEl.style.display = shieldActive ? "inline-block" : "none";
+      if (mEl) {
+        mEl.style.display = magnetBuffTimer > 0 ? "inline-block" : "none";
+        document.getElementById("magnetSec").innerText = Math.ceil(magnetBuffTimer) + "s";
+      }
+      if (dEl) {
+        dEl.style.display = doubleBuffTimer > 0 ? "inline-block" : "none";
+        document.getElementById("doubleSec").innerText = Math.ceil(doubleBuffTimer) + "s";
+      }
+      if (comboTagEl) {
+        if (comboCount >= 3) {
+          comboTagEl.style.display = "inline-block";
+          comboTagEl.innerText = `🔥 COMBO ${comboCount}x`;
+        } else {
+          comboTagEl.style.display = "none";
+        }
+      }
+    }
+
+    // Spawn bot menyebar & tubuh terentang agar tidak saling bertabrakan di tengah
+    function spawnBot(index) {
+      const botNames = [
+        "Ujang_Gaming", "Siti_Neon", "Cacing_Balap", "Raja_Sawah", "Kang_Bakso",
+        "Indo_Jawara", "Garuda_Worm", "Nusantara_Pro", "Laga_Master", "Bukan_Bot",
+        "Cacing_Ngepot", "Cacing_GlowUp", "Naga_Imut", "Cacing_Sakti"
+      ];
+      const botTypes = ["Aggressive", "Chaser", "Passive"];
+      const randomName = botNames[Math.floor(Math.random() * botNames.length)];
+      const uniqueName = `${randomName}_${Math.floor(Math.random() * 90 + 10)}`;
+      const randomType = botTypes[Math.floor(Math.random() * botTypes.length)];
+
+      let bX = 250 + Math.random() * (MAP_WIDTH - 500);
+      let bY = 250 + Math.random() * (MAP_HEIGHT - 500);
+
+      // Jaga jarak dari player & bot lain agar tidak menumpuk di satu titik
+      for (let attempt = 0; attempt < 25; attempt++) {
+        let tooClose = worm[0] && getDist(bX, bY, worm[0].x, worm[0].y) < 360;
+        if (!tooClose) {
+          for (let k = 0; k < bots.length; k++) {
+            if (k !== index && bots[k] && bots[k].worm[0] && getDist(bX, bY, bots[k].worm[0].x, bots[k].worm[0].y) < 280) {
+              tooClose = true;
+              break;
+            }
+          }
+        }
+        if (!tooClose) break;
+        bX = 250 + Math.random() * (MAP_WIDTH - 500);
+        bY = 250 + Math.random() * (MAP_HEIGHT - 500);
+      }
+
+      const bLength = Math.floor(Math.random() * 20) + 25;
+      const startAngle = Math.random() * Math.PI * 2;
+      const botWorm = [];
+      for (let k = 0; k < bLength; k++) {
+        botWorm.push({
+          x: bX - Math.cos(startAngle) * k * 3,
+          y: bY - Math.sin(startAngle) * k * 3
+        });
+      }
+
+      bots[index] = {
+        name: uniqueName,
+        type: randomType,
+        worm: botWorm,
+        wormLength: bLength,
+        score: (bLength - 25) * 5,
+        angle: startAngle,
+        color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+        changeDirTimer: 0,
+        coilDir: Math.random() < 0.5 ? 1 : -1,
+        boostTimer: 0
+      };
+    }
+
+    function dropFoodFromDeadWorm(wormSegments, color) {
+      wormSegments.forEach((part, index) => {
+        if (index % 4 === 0) {
+          createExplosion(part.x, part.y, color, 3);
+          foods.push({
+            x: part.x + (Math.random() * 10 - 5),
+            y: part.y + (Math.random() * 10 - 5),
+            radius: 7,
+            type: "neon_dot",
+            color: color,
+            value: 15,
+            isDeathFood: true
+          });
+        }
+      });
+    }
+
+    function updateLeaderboard() {
+      const nameEl = document.getElementById("playerName");
+      const name = (nameEl && nameEl.value) ? nameEl.value : "Player";
+      const list = [{ name: name, score: score }];
+      bots.forEach((b) => list.push({ name: b.name, score: b.score }));
+      list.sort((a, b) => b.score - a.score);
+      if (leadersEl) {
+        leadersEl.innerHTML = "";
+        for (let i = 0; i < Math.min(4, list.length); i++) {
+          leadersEl.innerHTML += `<li><strong>${list[i].name}</strong> - ${list[i].score}</li>`;
+        }
+      }
+    }
+
+    function getDist(x1, y1, x2, y2) {
+      return Math.hypot(x1 - x2, y1 - y2);
+    }
+
+    function checkLevelAndHighscore() {
+      const targetScoreForNextLevel = currentLevel * 150;
+      if (score >= targetScoreForNextLevel) {
+        currentLevel++;
+        if (levelEl) levelEl.innerText = currentLevel;
+        SynthAudio.playPowerup();
+        if (worm[0]) createExplosion(worm[0].x, worm[0].y, "#00ffff", 40);
+      }
+      if (score > highscore) {
+        highscore = score;
+        localStorage.setItem("neonWormHighscore", highscore);
+      }
+    }
+
+    function trySurviveCollision() {
+      if (shieldActive) {
+        shieldActive = false;
+        shakeIntensity = 8;
+        SynthAudio.playPowerup();
+        updateBuffUI();
+        if (worm[0]) {
+          createExplosion(worm[0].x, worm[0].y, "#38bdf8", 24);
+          addFloatingText(worm[0].x, worm[0].y - 18, "🛡️ SHIELD!", "#38bdf8");
+        }
+        return false;
+      }
+      return true;
+    }
+
+    /* ======================================================================
+       7. LOOP ANIMATE (AI BOT DISAMAKAN DENGAN KODE ASLI ANDA)
+       ====================================================================== */
+    function animate() {
+      if (!gameActive || isPortrait) return;
+      if (gamePaused) {
+        requestAnimationFrame(animate);
+        return;
+      }
+
+      const currentTime = performance.now();
+      const deltaTime = Math.min((currentTime - lastTime) / 1000, 0.05);
+      lastTime = currentTime;
+
+      survivalTimer += deltaTime;
+      if (survivalTimer >= 2.0) {
+        addScore(5);
+        survivalTimer = 0;
+      }
+
+      if (comboTimer > 0) {
+        comboTimer -= deltaTime;
+        if (comboTimer <= 0) comboCount = 0;
+      }
+      if (magnetBuffTimer > 0) magnetBuffTimer = Math.max(0, magnetBuffTimer - deltaTime);
+      if (doubleBuffTimer > 0) doubleBuffTimer = Math.max(0, doubleBuffTimer - deltaTime);
+      if (dashTimer > 0) dashTimer = Math.max(0, dashTimer - deltaTime);
+      if (dashCooldown > 0) dashCooldown = Math.max(0, dashCooldown - deltaTime);
+      updateBuffUI();
+
+      powerupTimer -= deltaTime;
+      if (powerupTimer <= 0 && powerups.length < 3) {
+        powerupTimer = 8;
+        spawnPowerup();
+      }
+
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      const head = { x: worm[0].x, y: worm[0].y };
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+      const angle = Math.atan2(mouse.y - centerY, mouse.x - centerX);
+
+      let speed = isBoosting && boostEnergy > 0 ? 8 : 5.5;
+      if (dashTimer > 0) speed = 13;
+
+      if (isBoosting && boostEnergy > 0) {
+        boostEnergy -= 0.3;
+        if (boostEnergy <= 0) {
+          boostEnergy = 0;
+          isBoosting = false;
+        }
+      } else if (!isBoosting && boostEnergy < 100) {
+        boostEnergy += 0.1;
+      }
+      if (boostEl) boostEl.innerText = Math.floor(boostEnergy) + "%";
+
+      head.x += Math.cos(angle) * speed;
+      head.y += Math.sin(angle) * speed;
+
+      if (head.x < 0 || head.x > MAP_WIDTH || head.y < 0 || head.y > MAP_HEIGHT) {
+        if (trySurviveCollision()) {
+          SynthAudio.playBoom();
+          pemicuLayarKalah();
+          return;
+        } else {
+          head.x = Math.max(30, Math.min(MAP_WIDTH - 30, head.x));
+          head.y = Math.max(30, Math.min(MAP_HEIGHT - 30, head.y));
+        }
+      }
+
+      worm.unshift(head);
+      if (worm.length > wormLength) {
+        worm.pop();
+      }
+
+      const activeMagRadius = magnetBuffTimer > 0 ? 260 : magnetRadius;
+      foods.forEach((food) => {
+        const d = Math.hypot(head.x - food.x, head.y - food.y);
+        if (magnetActive && d < activeMagRadius) {
+          const anglePlayer = Math.atan2(head.y - food.y, head.x - food.x);
+          const mSpd = magnetBuffTimer > 0 ? 11 : magnetSpeed;
+          food.x += Math.cos(anglePlayer) * mSpd;
+          food.y += Math.sin(anglePlayer) * mSpd;
+        }
+      });
+      // =====================================================================
+      // BAGIAN 12 & 13 (PRO PREDATOR & RAVENOUS FEAST AI)
+      // =====================================================================
+      const NUM_RAYS = 36; // 36 sensor radar 10 derajat per arah agar manuver makin presisi
+      for (let bIndex = bots.length - 1; bIndex >= 0; bIndex--) {
+        const bot = bots[bIndex];
+        const bHead = { x: bot.worm[0].x, y: bot.worm[0].y };
+
+        if (bot.coilDir === undefined) bot.coilDir = Math.random() < 0.5 ? 1 : -1;
+        if (bot.feastLockTimer === undefined) bot.feastLockTimer = 0;
+
+        const dangerMap = new Array(NUM_RAYS).fill(0);
+        const bodyRiskMap = new Array(NUM_RAYS).fill(0);
+        const interestMap = new Array(NUM_RAYS).fill(0);
+        let botSpeed = 5.2;
+        let wantBoost = false;
+
+        // 1. RADAR MAKANAN & MODE RAKUS SAAT ADA CACING KALAH (FEAST MODE)
+        let bestFeastTarget = null;
+        let highestFeastScore = 0;
+        const radarRange = bot.type === "Chaser" ? 950 : 800;
+
+        for (let i = 0; i < foods.length; i++) {
+          const food = foods[i];
+          const dx = food.x - bHead.x;
+          const dy = food.y - bHead.y;
+          const d = Math.hypot(dx, dy);
+
+          if (typeof magnetActive !== "undefined" && magnetActive && d < magnetRadius) {
+            const mAngle = Math.atan2(bHead.y - food.y, bHead.x - food.x);
+            food.x += Math.cos(mAngle) * (magnetSpeed * 0.75);
+            food.y += Math.sin(mAngle) * (magnetSpeed * 0.75);
+          }
+
+          if (d < radarRange && d > 1) {
+            const foodVal = food.value || food.size || 1;
+            const isFeast = Boolean(food.isDeathFood) || foodVal >= 15;
+            const proximity = 1 - d / radarRange;
+
+            // Makanan bangkai cacing kalah diberi prioritas rakus sangat tinggi
+            const weight = isFeast
+              ? (28.0 * Math.pow(proximity, 0.7))
+              : (4.2 * proximity);
+
+            const angleToFood = Math.atan2(dy, dx);
+            const spread = isFeast ? 0.52 : 0.42;
+            for (let r = 0; r < NUM_RAYS; r++) {
+              const rayAngle = (r / NUM_RAYS) * Math.PI * 2;
+              const diff = Math.abs(Math.atan2(Math.sin(rayAngle - angleToFood), Math.cos(rayAngle - angleToFood)));
+              if (diff < spread) {
+                interestMap[r] += weight * (1 - diff / spread);
+              }
+            }
+
+            if (isFeast && weight > highestFeastScore) {
+              highestFeastScore = weight;
+              bestFeastTarget = { x: food.x, y: food.y, dist: d };
+            }
+          }
+        }
+
+        if (bestFeastTarget && bestFeastTarget.dist < 560) {
+          wantBoost = true;
+          bot.feastLockTimer = 0.45;
+        } else if (bot.feastLockTimer > 0) {
+          bot.feastLockTimer -= deltaTime;
+          wantBoost = true;
+        }
+
+        // 2. SEMUA CACING LAIN (KECIL & BESAR) ADALAH MUSUH: HINDARI BADAN, INCAR KEPALA
+        const allEnemies = [{ worm: worm, angle: typeof angle !== "undefined" ? angle : 0, isPlayer: true }];
+        for (let i = 0; i < bots.length; i++) {
+          if (i !== bIndex) {
+            allEnemies.push({ worm: bots[i].worm, angle: bots[i].angle, isPlayer: false });
+          }
+        }
+
+        for (const enemy of allEnemies) {
+          if (!enemy.worm || enemy.worm.length === 0) continue;
+          const eHead = enemy.worm[0];
+          const distToHead = Math.hypot(eHead.x - bHead.x, eHead.y - bHead.y);
+          const enemyBigger = enemy.worm.length > bot.worm.length * 1.15;
+          const baseDangerRadius = enemyBigger
+            ? (bot.type === "Passive" ? 210 : 165)
+            : (bot.type === "Passive" ? 175 : 138);
+
+          // Hindari seluruh badan musuh (besar maupun kecil) agar bot tidak menabrak badan lawan
+          for (let j = 0; j < enemy.worm.length; j += 2) {
+            const seg = enemy.worm[j];
+            const dx = seg.x - bHead.x;
+            const dy = seg.y - bHead.y;
+            const d = Math.hypot(dx, dy);
+
+            if (d < baseDangerRadius && d > 0.001) {
+              const dangerAngle = Math.atan2(dy, dx);
+              const sizeFactor = enemyBigger ? 1.35 : 1.05;
+              const dangerWeight = Math.pow(1 - d / baseDangerRadius, 2.2) * 34.0 * sizeFactor;
+
+              for (let r = 0; r < NUM_RAYS; r++) {
+                const rayAngle = (r / NUM_RAYS) * Math.PI * 2;
+                const diff = Math.abs(Math.atan2(Math.sin(rayAngle - dangerAngle), Math.cos(rayAngle - dangerAngle)));
+                if (diff < 0.8) {
+                  const contrib = dangerWeight * (1 - diff / 0.8);
+                  dangerMap[r] += contrib;
+                  if (d < wormRadius * 4.2) {
+                    bodyRiskMap[r] += contrib;
+                  }
+                }
+              }
+            }
+          }
+
+          // Jika ingin mengalahkan lawan: fokus memotong jalur KEPALA lawan, bukan menabrak badannya
+          if (bot.type !== "Passive" && distToHead < 440 && distToHead > 55) {
+            const predictX = eHead.x + Math.cos(enemy.angle) * 95;
+            const predictY = eHead.y + Math.sin(enemy.angle) * 95;
+            let headInterceptAngle = Math.atan2(predictY - bHead.y, predictX - bHead.x);
+
+            // Cek apakah arah ke depan kepala lawan relatif aman dari badan musuh
+            const interceptRayIdx = Math.round(((headInterceptAngle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * NUM_RAYS) % NUM_RAYS;
+            const pathSafe = bodyRiskMap[interceptRayIdx] < 4.5 && dangerMap[interceptRayIdx] < 9.0;
+
+            if (pathSafe) {
+              if (bot.worm.length > enemy.worm.length * 1.35 && distToHead < 270) {
+                headInterceptAngle += 0.72 * bot.coilDir;
+                wantBoost = true;
+              } else if (bot.worm.length >= enemy.worm.length * 0.75) {
+                for (let r = 0; r < NUM_RAYS; r++) {
+                  const rayAngle = (r / NUM_RAYS) * Math.PI * 2;
+                  const diff = Math.abs(Math.atan2(Math.sin(rayAngle - headInterceptAngle), Math.cos(rayAngle - headInterceptAngle)));
+                  if (diff < 0.32) {
+                    interestMap[r] += 13.0 * (1 - diff / 0.32);
+                  }
+                }
+                if (distToHead < 230) wantBoost = true;
+              }
+            }
+          }
+        }
+
+        // 3. SENSOR DINDING ARENA
+        const wallMargin = 190;
+        if (bHead.x < wallMargin) {
+          for (let r = 0; r < NUM_RAYS; r++) {
+            if (Math.cos((r / NUM_RAYS) * Math.PI * 2) < 0) dangerMap[r] += 24 * (1 - bHead.x / wallMargin);
+          }
+        }
+        if (bHead.x > MAP_WIDTH - wallMargin) {
+          for (let r = 0; r < NUM_RAYS; r++) {
+            if (Math.cos((r / NUM_RAYS) * Math.PI * 2) > 0) dangerMap[r] += 24 * (1 - (MAP_WIDTH - bHead.x) / wallMargin);
+          }
+        }
+        if (bHead.y < wallMargin) {
+          for (let r = 0; r < NUM_RAYS; r++) {
+            if (Math.sin((r / NUM_RAYS) * Math.PI * 2) < 0) dangerMap[r] += 24 * (1 - bHead.y / wallMargin);
+          }
+        }
+        if (bHead.y > MAP_HEIGHT - wallMargin) {
+          for (let r = 0; r < NUM_RAYS; r++) {
+            if (Math.sin((r / NUM_RAYS) * Math.PI * 2) > 0) dangerMap[r] += 24 * (1 - (MAP_HEIGHT - bHead.y) / wallMargin);
+          }
+        }
+
+        // 4. PILIH ARAH TERBAIK DENGAN REM ANTI-TABRAK BADAN SENDIRI
+        let bestScore = -Infinity;
+        let bestAngle = bot.angle;
+        let maxDangerAhead = 0;
+
+        for (let r = 0; r < NUM_RAYS; r++) {
+          const rayAngle = (r / NUM_RAYS) * Math.PI * 2;
+          const momentum = Math.cos(rayAngle - bot.angle) * 1.35;
+          // Penalti ekstra pada arah dengan bodyRisk tinggi agar bot tidak nekat menyerempet badan musuh
+          const rayScore = interestMap[r] + momentum - dangerMap[r] - bodyRiskMap[r] * 1.4;
+          if (rayScore > bestScore) {
+            bestScore = rayScore;
+            bestAngle = rayAngle;
+            maxDangerAhead = dangerMap[r];
+          }
+        }
+
+        const chosenIdx = Math.round(((bestAngle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * NUM_RAYS) % NUM_RAYS;
+        const chosenBodyRisk = bodyRiskMap[chosenIdx];
+
+        let angleDiff = bestAngle - bot.angle;
+        while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+        while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+        const turnAgility = (maxDangerAhead > 5 || chosenBodyRisk > 3) ? 0.42 : 0.27;
+        bot.angle += angleDiff * turnAgility;
+
+        // Jangan ngebut kalau ada risiko badan musuh di depan arah gerak
+        if (wantBoost && maxDangerAhead < 2.5 && chosenBodyRisk < 1.5 && bot.worm.length > 12) {
+          botSpeed = 8.8;
+        } else if (maxDangerAhead > 7.5 || chosenBodyRisk > 3.0) {
+          botSpeed = 4.2;
+        }
+
+        bHead.x += Math.cos(bot.angle) * botSpeed;
+        bHead.y += Math.sin(bot.angle) * botSpeed;
+        bHead.x = Math.max(40, Math.min(MAP_WIDTH - 40, bHead.x));
+        bHead.y = Math.max(40, Math.min(MAP_HEIGHT - 40, bHead.y));
+        bot.worm.unshift(bHead);
+        if (bot.worm.length > bot.wormLength) bot.worm.pop();
+
+        // Deteksi kematian bot vs segmen tubuh
+        let botDied = false;
+        for (let j = 5; j < worm.length; j++) {
+          if (getDist(bHead.x, bHead.y, worm[j].x, worm[j].y) < wormRadius + 6) {
+            addScore(50, bHead.x, bHead.y);
+            wormLength += 10;
+            shakeIntensity = 5;
+            SynthAudio.playBoom();
+            createExplosion(bHead.x, bHead.y, bot.color, 25);
+            dropFoodFromDeadWorm(bot.worm, bot.color);
+            spawnBot(bIndex);
+            updateLeaderboard();
+            botDied = true;
+            break;
+          }
+        }
+        if (botDied) continue;
+
+        for (let i = 0; i < bots.length; i++) {
+          if (i === bIndex) continue;
+          const otherBot = bots[i];
+          for (let j = 5; j < otherBot.worm.length; j++) {
+            if (getDist(bHead.x, bHead.y, otherBot.worm[j].x, otherBot.worm[j].y) < wormRadius + 6) {
+              otherBot.score += 50;
+              otherBot.wormLength += 10;
+              createExplosion(bHead.x, bHead.y, bot.color, 25);
+              dropFoodFromDeadWorm(bot.worm, bot.color);
+              spawnBot(bIndex);
+              updateLeaderboard();
+              botDied = true;
+              break;
+            }
+          }
+          if (botDied) break;
+        }
+      }
+
+      // Deteksi kematian player vs bot
+      for (let i = 0; i < bots.length; i++) {
+        const bot = bots[i];
+        for (let j = 5; j < bot.worm.length; j++) {
+          if (getDist(head.x, head.y, bot.worm[j].x, bot.worm[j].y) < wormRadius + 6) {
+            if (trySurviveCollision()) {
+              shakeIntensity = 10;
+              SynthAudio.playBoom();
+              createExplosion(head.x, head.y, playerColorInner, 35);
+              pemicuLayarKalah();
+              return;
+            } else {
+              createExplosion(bot.worm[j].x, bot.worm[j].y, bot.color, 16);
+              bot.worm.splice(j);
+              bot.wormLength = Math.max(15, bot.worm.length);
+              break;
+            }
+          }
+        }
+      }
+
+      // Kamera & Screen Shake
+      let sx = 0;
+      let sy = 0;
+      if (shakeIntensity > 0.2) {
+        sx = (Math.random() * 2 - 1) * shakeIntensity;
+        sy = (Math.random() * 2 - 1) * shakeIntensity;
+        shakeIntensity *= 0.85;
+      } else {
+        shakeIntensity = 0;
+      }
+
+      camera.x = head.x - window.innerWidth / 2;
+      camera.y = head.y - window.innerHeight / 2;
+      ctx.save();
+      ctx.translate(-camera.x + sx, -camera.y + sy);
+
+      drawGrid();
+      ctx.strokeStyle = currentLevel % 2 === 0 ? "#ff0055" : "#00ffcc";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
+
+      // Power-ups
+      for (let p = powerups.length - 1; p >= 0; p--) {
+        const item = powerups[p];
+        item.pulse += deltaTime * 5;
+        const pr = item.radius + Math.sin(item.pulse) * 2;
+        const icons = { shield: "🛡️", magnet: "🧲", double: "⚡" };
+        const cols = { shield: "#38bdf8", magnet: "#f472b6", double: "#facc15" };
+
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        if (playerGlow) {
+          ctx.shadowBlur = 14;
+          ctx.shadowColor = cols[item.type];
+        }
+        ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+        ctx.beginPath();
+        ctx.arc(0, 0, pr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = cols[item.type];
+        ctx.stroke();
+        ctx.font = "15px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(icons[item.type], 0, 1);
+        ctx.restore();
+
+        if (getDist(head.x, head.y, item.x, item.y) < wormRadius + pr) {
+          applyPowerup(item.type);
+          powerups.splice(p, 1);
+        }
+      }
+
+      // Makanan
+      for (let index = foods.length - 1; index >= 0; index--) {
+        const food = foods[index];
+        const fr = food.radius;
+
+        ctx.save();
+        ctx.translate(food.x, food.y);
+        if (food.type === "donut") {
+          ctx.beginPath(); ctx.arc(0, 0, fr, 0, Math.PI * 2); ctx.fillStyle = "#d35400"; ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, fr * 0.8, 0, Math.PI * 2); ctx.fillStyle = "#ff66cc"; ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, fr * 0.35, 0, Math.PI * 2); ctx.fillStyle = "#0b0b1a"; ctx.fill();
+        } else if (food.type === "cherry") {
+          ctx.strokeStyle = "#2ecc71"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, -fr); ctx.quadraticCurveTo(-fr * 0.5, -fr * 0.5, -fr * 0.4, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -fr); ctx.quadraticCurveTo(fr * 0.5, -fr * 0.5, fr * 0.4, 0); ctx.stroke();
+          ctx.fillStyle = "#ff0033";
+          ctx.beginPath(); ctx.arc(-fr * 0.4, 0, fr * 0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(fr * 0.4, 0, fr * 0.5, 0, Math.PI * 2); ctx.fill();
+        } else if (food.type === "cookie") {
+          ctx.beginPath(); ctx.arc(0, 0, fr, 0, Math.PI * 2); ctx.fillStyle = "#f39c12"; ctx.fill();
+          ctx.fillStyle = "#4a2c0f";
+          ctx.beginPath(); ctx.arc(-fr * 0.3, -fr * 0.2, fr * 0.15, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(fr * 0.4, fr * 0.2, fr * 0.15, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(0, 0, fr, 0, Math.PI * 2); ctx.fillStyle = food.color; ctx.fill();
+        }
+        ctx.restore();
+
+        const dist = Math.hypot(head.x - food.x, head.y - food.y);
+        if (dist < wormRadius + fr) {
+          comboCount++;
+          comboTimer = 2.5;
+          createExplosion(food.x, food.y, food.color, 4);
+          foods.splice(index, 1);
+          SynthAudio.playEat(comboCount);
+          addScore(food.value || (food.type === "donut" ? 25 : 10), food.x, food.y);
+          wormLength += food.type === "donut" ? 6 : 3;
+          updateLeaderboard();
+          spawnFood();
+          continue;
+        }
+
+        for (let b = 0; b < bots.length; b++) {
+          const bot = bots[b];
+          const bHeadPoint = bot.worm[0];
+          if (getDist(bHeadPoint.x, bHeadPoint.y, food.x, food.y) < wormRadius + fr) {
+            foods.splice(index, 1);
+            bot.score += food.type === "donut" ? 25 : 10;
+            bot.wormLength += 2;
+            updateLeaderboard();
+            spawnFood();
+            break;
+          }
+        }
+      }
+
+      // Partikel & Floating Text
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        if (particles[i].alpha <= 0) particles.splice(i, 1);
+        else particles[i].draw();
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 1.3;
+        ft.alpha -= 0.022;
+        if (ft.alpha <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.font = "bold 13px Arial";
+        ctx.textAlign = "center";
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      // Render Bot
+      bots.forEach((bot) => {
+        const baseColor = bot.color;
+        const darkColor = baseColor.replace("50%)", "20%)");
+        const bSpacing = 2;
+        for (let index = bot.worm.length - 1; index >= 0; index--) {
+          if (index % bSpacing !== 0 && index !== 0) continue;
+          const isBotHead = (index === 0);
+          let r = isBotHead ? wormRadius + 1 : wormRadius - (index * 0.03);
+          if (r < 5) r = 5;
+          ctx.save();
+          ctx.translate(bot.worm[index].x, bot.worm[index].y);
+          const isBotEven = (Math.floor(index / bSpacing) % 2 === 0);
+          const botOuter = isBotEven ? darkColor : "#111111";
+          const botInner = isBotEven ? baseColor : darkColor;
+          const botGradient = ctx.createRadialGradient(-r * 0.15, -r * 0.15, r * 0.1, 0, 0, r);
+          botGradient.addColorStop(0, "#ffffff");
+          botGradient.addColorStop(0.2, botInner);
+          botGradient.addColorStop(0.8, botOuter);
+          botGradient.addColorStop(1, "#000000");
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(4, r), 0, Math.PI * 2);
+          ctx.fillStyle = botGradient;
+          ctx.fill();
+          if (isBotHead) {
+            ctx.rotate(bot.angle);
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(r * 0.35, -r * 0.35, r * 0.35, 0, Math.PI * 2);
+            ctx.arc(r * 0.35, r * 0.35, r * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#000000";
+            ctx.beginPath();
+            ctx.arc(r * 0.45, -r * 0.35, r * 0.18, 0, Math.PI * 2);
+            ctx.arc(r * 0.45, r * 0.35, r * 0.18, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      });
+
+      // Render Player
+      const spacing = 2;
+      for (let i = worm.length - 1; i >= 0; i--) {
+        if (i % spacing !== 0 && i !== 0) continue;
+        const isHead = (i === 0);
+        let r = isHead ? wormRadius + 1 : wormRadius - (i * 0.02);
+        if (r < 6) r = 6;
+        const cols = getPlayerColors(i, currentTime);
+        ctx.save();
+        ctx.translate(worm[i].x, worm[i].y);
+        const gradient = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r);
+        gradient.addColorStop(0, "#ffffff");
+        gradient.addColorStop(0.3, cols.inner);
+        gradient.addColorStop(0.8, cols.outer);
+        gradient.addColorStop(1, "rgba(2, 2, 21, 0.6)");
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        if (isHead) {
+          if (shieldActive) {
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          const currentCenterX = window.innerWidth / 2;
+          const currentCenterY = window.innerHeight / 2;
+          const faceAngle = Math.atan2(mouse.y - currentCenterY, mouse.x - currentCenterX);
+          ctx.rotate(faceAngle);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(r * 0.35, -r * 0.35, r * 0.35, 0, Math.PI * 2);
+          ctx.arc(r * 0.35, r * 0.35, r * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#000000";
+          ctx.beginPath();
+          ctx.arc(r * 0.45, -r * 0.35, r * 0.18, 0, Math.PI * 2);
+          ctx.arc(r * 0.45, r * 0.35, r * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      drawMinimapToPanel(head);
+      drawMobileControls();
+
+      requestAnimationFrame(animate);
+    }
+
+    function drawGrid() {
+      ctx.save();
+      ctx.strokeStyle = "rgba(0, 255, 255, 0.15)";
+      ctx.lineWidth = 1;
+      const gridSize = 50;
+      for (let x = 0; x <= MAP_WIDTH; x += gridSize) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, MAP_HEIGHT); ctx.stroke();
+      }
+      for (let y = 0; y <= MAP_HEIGHT; y += gridSize) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(MAP_WIDTH, y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Minimap di pojok kiri atas (di bawah skor)
+    function drawMinimapToPanel(head) {
+      const w = miniCanvas.width;
+      const h = miniCanvas.height;
+      miniCtx.clearRect(0, 0, w, h);
+
+      bots.forEach((b) => {
+        const bx = (b.worm[0].x / MAP_WIDTH) * w;
+        const by = (b.worm[0].y / MAP_HEIGHT) * h;
+        miniCtx.beginPath();
+        miniCtx.arc(bx, by, 2.5, 0, Math.PI * 2);
+        miniCtx.fillStyle = "rgba(255, 255, 255, 0.7)";
+        miniCtx.fill();
+      });
+
+      const px = (head.x / MAP_WIDTH) * w;
+      const py = (head.y / MAP_HEIGHT) * h;
+      miniCtx.beginPath();
+      miniCtx.arc(px, py, 4.2, 0, Math.PI * 2);
+      miniCtx.fillStyle = "#ff0055";
+      miniCtx.fill();
+    }
+
+    function drawMobileControls() {
+      ctx.save();
+
+      ctx.beginPath();
+      ctx.arc(joystick.x, joystick.y, joystick.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(0, 255, 255, 0.4)";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(joystick.stickX, joystick.stickY, joystick.stickRadius, 0, Math.PI * 2);
+      ctx.fillStyle = joystick.active ? "rgba(0, 255, 255, 0.75)" : "rgba(0, 255, 255, 0.4)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(boostButton.x, boostButton.y, boostButton.radius, 0, Math.PI * 2);
+      ctx.fillStyle = (boostButton.active || isBoosting) ? "rgba(255, 0, 128, 0.8)" : "rgba(255, 0, 128, 0.4)";
+      ctx.strokeStyle = "#ff0080";
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 10px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("BOOST", boostButton.x, boostButton.y);
+
+      const dashReady = dashCooldown <= 0 && boostEnergy >= 35;
+      ctx.beginPath();
+      ctx.arc(dashButton.x, dashButton.y, dashButton.radius, 0, Math.PI * 2);
+      ctx.fillStyle = dashReady ? "rgba(255, 204, 0, 0.45)" : "rgba(100, 116, 139, 0.35)";
+      ctx.strokeStyle = dashReady ? "#ffcc00" : "#64748b";
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 9px Arial";
+      ctx.fillText("DASH", dashButton.x, dashButton.y);
+
+      ctx.restore();
+    }
+
+    /* ======================================================================
+       8. GAME OVER, REVIVE & EVENT MODAL
+       ====================================================================== */
+    function pemicuLayarKalah() {
+      gameActive = false;
+      gamePaused = false;
+      isBoosting = false;
+      if (hud) hud.classList.remove("active");
+      if (pauseModal) pauseModal.classList.remove("active");
+      if (finalScoreEl) finalScoreEl.innerText = `Score : ${score}`;
+      if (finalHighscoreEl) finalHighscoreEl.innerText = highscore;
+      if (finalLevelEl) finalLevelEl.innerText = currentLevel;
+      if (gameOverScreen) gameOverScreen.classList.add("active");
+
+      if (reviveBtn) {
+        reviveBtn.style.display = canRevive ? "block" : "none";
+      }
+    }
+
+    function dapatkanWarnaTepi(warnaPusat) {
+      const petaWarna = {
+        "#00ffff": "#0033aa",
+        "#ff00ff": "#880088",
+        "#00ff00": "#005500",
+        "#ffff00": "#cc6600",
+        "#ff3300": "#660000",
+        "#ff9900": "#ff3300",
+        "#9900ff": "#4400aa",
+        "#ffffff": "#555555"
+      };
+      return petaWarna[warnaPusat] || "#111111";
+    }
+
+    document.querySelectorAll(".skin-opt").forEach((optButton) => {
+      optButton.addEventListener("click", (event) => {
+        document.querySelectorAll(".skin-opt").forEach((b) => b.classList.remove("selected"));
+        event.currentTarget.classList.add("selected");
+        const warnaDipilih = event.currentTarget.getAttribute("data-color");
+        playerColorInner = warnaDipilih;
+        playerColorOuter = dapatkanWarnaTepi(warnaDipilih);
+      });
+    });
+
+    document.querySelectorAll(".pattern-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pattern-btn").forEach((b) => b.classList.remove("active-pat"));
+        btn.classList.add("active-pat");
+        playerPattern = btn.getAttribute("data-pattern");
+      });
+    });
+
+    document.getElementById("skinBtn").addEventListener("click", () => skinModal.classList.add("active"));
+    document.getElementById("closeSkinBtn").addEventListener("click", () => skinModal.classList.remove("active"));
+
+    document.getElementById("settingBtn").addEventListener("click", () => settingModal.classList.add("active"));
+    const sfxRange = document.getElementById("sfxRange");
+    const musicRange = document.getElementById("musicRange");
+    sfxRange.addEventListener("input", () => {
+      document.getElementById("sfxLabel").innerText = sfxRange.value + "%";
+      SynthAudio.setSfx(sfxRange.value / 100);
+    });
+    musicRange.addEventListener("input", () => {
+      document.getElementById("musicLabel").innerText = musicRange.value + "%";
+      SynthAudio.setMusic(musicRange.value / 100);
+    });
+    document.getElementById("closeSettingBtn").addEventListener("click", () => {
+      settingModal.classList.remove("active");
+      playerGlow = (document.getElementById("graphicQuality").value === "high");
+    });
+
+    playBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", eksekusiStartGame);
+
+    if (reviveBtn) {
+      reviveBtn.addEventListener("click", () => {
+        if (!canRevive || isPortrait) return;
+        canRevive = false;
+        shieldActive = true;
+        updateBuffUI();
+        if (gameOverScreen) gameOverScreen.classList.remove("active");
+        if (hud) hud.classList.add("active");
+        const startX = MAP_WIDTH / 2;
+        const startY = MAP_HEIGHT / 2;
+        worm = [];
+        for (let i = 0; i < wormLength; i++) {
+          worm.push({ x: startX - i * 3, y: startY });
+        }
+        SynthAudio.playPowerup();
+        lastTime = performance.now();
+        gameActive = true;
+        requestAnimationFrame(animate);
+      });
+    }
+  </script>
+</body>
+</html>
