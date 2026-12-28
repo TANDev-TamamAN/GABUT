@@ -3,35 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>AETHERIA NEXUS — Portal Game Web Eksklusif</title>
+  <title>AETHERIA NEXUS — Portal Game Web (Lite Mode)</title>
 
-  <!-- Tipografi Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Ikon Vektor Lucide -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Pustaka Ikon Lokal -->
+  <script src="lib/lucide.js"></script>
 
   <style>
     :root {
-      --bg-void: #04050a;
-      --bg-surface: rgba(15, 19, 34, 0.72);
-      --border-glass: rgba(255, 255, 255, 0.09);
-      --border-glow: rgba(0, 240, 255, 0.45);
+      --bg-void: #05070e;
+      --bg-surface: #0f1424;
+      --bg-header: #080b14;
+      --border-glass: rgba(255, 255, 255, 0.12);
       --gold: #f5c542;
-      --gold-glow: rgba(245, 197, 66, 0.35);
       --cyan: #00f0ff;
       --purple: #9d4edd;
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
-
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
-
       --gutter-x: clamp(1rem, 4vw, 5rem);
+      --font-display: 'Orbitron', 'Segoe UI', Impact, system-ui, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     }
 
     * {
@@ -45,8 +39,9 @@
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: var(--font-sans);
       background-color: var(--bg-void);
+      background-image: radial-gradient(circle at top center, #111830 0%, #05070e 65%);
       color: var(--text-primary);
       min-height: 100dvh;
       overflow-x: hidden;
@@ -56,39 +51,14 @@
       padding-bottom: var(--safe-bottom);
     }
 
-    /* Latar Belakang Partikel & Aurora */
-    #particleCanvas {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-    }
-
-    .ambient-glow {
-      position: fixed;
-      width: clamp(260px, 45vw, 620px);
-      height: clamp(260px, 45vw, 620px);
-      border-radius: 50%;
-      filter: blur(clamp(80px, 12vw, 145px));
-      z-index: -2;
-      opacity: 0.24;
-      pointer-events: none;
-    }
-
-    .glow-1 { top: -120px; left: -100px; background: var(--purple); }
-    .glow-2 { bottom: -120px; right: -100px; background: var(--cyan); }
-    .glow-3 { top: 38%; left: 32%; background: var(--gold); opacity: 0.12; }
-
-    /* NAVBAR RESPONSIF */
+    /* NAVBAR RINGAN (TANPA BACKDROP-BLUR) */
     header {
       position: sticky;
       top: 0;
       z-index: 100;
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      background: rgba(4, 5, 10, 0.84);
+      background: var(--bg-header);
       border-bottom: 1px solid var(--border-glass);
-      padding: calc(0.85rem + var(--safe-top)) var(--gutter-x) 0.85rem;
+      padding: calc(0.8rem + var(--safe-top)) var(--gutter-x) 0.8rem;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -100,20 +70,21 @@
       display: flex;
       align-items: center;
       gap: 0.6rem;
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 2.2vw, 1.45rem);
       font-weight: 900;
-      letter-spacing: clamp(1px, 0.2vw, 2.5px);
-      background: linear-gradient(90deg, var(--gold), #ffffff, var(--cyan));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: 1.5px;
+      color: var(--gold);
       text-decoration: none;
       white-space: nowrap;
     }
 
+    .brand span {
+      color: var(--cyan);
+    }
+
     .brand-icon {
       color: var(--gold);
-      filter: drop-shadow(0 0 10px var(--gold-glow));
       flex-shrink: 0;
     }
 
@@ -122,7 +93,7 @@
       align-items: center;
       gap: 0.75rem;
       flex: 1 1 240px;
-      max-width: 440px;
+      max-width: 420px;
       justify-content: flex-end;
     }
 
@@ -131,7 +102,8 @@
       width: 100%;
     }
 
-    .search-wrapper i {
+    .search-wrapper i,
+    .search-wrapper svg {
       position: absolute;
       left: 14px;
       top: 50%;
@@ -144,29 +116,26 @@
 
     .search-wrapper input {
       width: 100%;
-      min-height: 42px;
-      padding: 0.65rem 1rem 0.65rem 2.65rem;
+      min-height: 40px;
+      padding: 0.55rem 1rem 0.55rem 2.65rem;
       border-radius: 999px;
       border: 1px solid var(--border-glass);
-      background: rgba(255, 255, 255, 0.05);
+      background: #12182b;
       color: #fff;
       font-family: inherit;
-      font-size: clamp(0.85rem, 1.4vw, 0.92rem);
+      font-size: 0.9rem;
       outline: none;
-      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
     }
 
     .search-wrapper input:focus {
       border-color: var(--cyan);
-      background: rgba(0, 240, 255, 0.06);
-      box-shadow: 0 0 22px rgba(0, 240, 255, 0.2);
     }
 
     /* HERO SECTION */
     .hero {
-      padding: clamp(2rem, 5vw, 4rem) var(--gutter-x) clamp(1rem, 2.5vw, 1.75rem);
+      padding: clamp(1.6rem, 4vw, 3rem) var(--gutter-x) clamp(0.8rem, 2vw, 1.4rem);
       text-align: center;
-      max-width: 960px;
+      max-width: 900px;
       margin: 0 auto;
     }
 
@@ -174,39 +143,35 @@
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.38rem 0.95rem;
+      padding: 0.35rem 0.9rem;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(245, 197, 66, 0.16), rgba(0, 240, 255, 0.12));
-      border: 1px solid rgba(245, 197, 66, 0.45);
-      color: var(--gold);
-      font-size: clamp(0.68rem, 1.2vw, 0.78rem);
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+      font-size: 0.74rem;
       font-weight: 700;
-      letter-spacing: clamp(1px, 0.15vw, 1.8px);
+      letter-spacing: 1.2px;
       text-transform: uppercase;
-      margin-bottom: clamp(0.9rem, 2vw, 1.25rem);
-      box-shadow: 0 0 25px rgba(245, 197, 66, 0.15);
+      margin-bottom: 0.9rem;
     }
 
     .hero h1 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1.65rem, 4.8vw, 3.55rem);
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 4.4vw, 3.1rem);
       font-weight: 900;
       line-height: 1.16;
-      margin-bottom: 0.9rem;
-      letter-spacing: 0.5px;
+      margin-bottom: 0.75rem;
     }
 
     .hero h1 span {
-      background: linear-gradient(135deg, var(--cyan), var(--purple));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--cyan);
     }
 
     .hero p {
       color: var(--text-secondary);
-      font-size: clamp(0.9rem, 1.8vw, 1.06rem);
-      line-height: 1.65;
-      max-width: 68ch;
+      font-size: clamp(0.88rem, 1.6vw, 1rem);
+      line-height: 1.6;
+      max-width: 62ch;
       margin: 0 auto;
     }
 
@@ -215,47 +180,37 @@
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: clamp(0.45rem, 1.2vw, 0.75rem);
-      padding: clamp(1rem, 2.5vw, 1.75rem) var(--gutter-x);
+      gap: 0.6rem;
+      padding: 1rem var(--gutter-x) 1.5rem;
     }
 
     .filter-btn {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      min-height: 42px;
-      padding: 0.55rem clamp(0.95rem, 2vw, 1.35rem);
+      min-height: 40px;
+      padding: 0.5rem 1.2rem;
       border-radius: 999px;
       border: 1px solid var(--border-glass);
       background: var(--bg-surface);
-      backdrop-filter: blur(12px);
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: clamp(0.8rem, 1.4vw, 0.9rem);
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
       touch-action: manipulation;
     }
 
     .filter-btn:hover,
     .filter-btn.active {
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(157, 78, 221, 0.25));
+      background: #16233d;
       border-color: var(--cyan);
       color: #ffffff;
-      box-shadow: 0 0 22px rgba(0, 240, 255, 0.22);
     }
 
-    @media (hover: hover) {
-      .filter-btn:hover,
-      .filter-btn.active {
-        transform: translateY(-2px);
-      }
-    }
-
-    /* GRID ARENA MULTI-PERANGKAT */
+    /* GRID ARENA */
     .arena-container {
-      padding: 0.5rem var(--gutter-x) clamp(3rem, 7vw, 5rem);
+      padding: 0.5rem var(--gutter-x) 3.5rem;
       max-width: 1560px;
       margin: 0 auto;
     }
@@ -263,10 +218,9 @@
     .game-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-      gap: clamp(1.1rem, 2.4vw, 2.2rem);
+      gap: clamp(1rem, 2vw, 1.8rem);
     }
 
-    /* Tablet & layar terbuka (foldable / tablet / laptop kecil) */
     @media (min-width: 768px) {
       .game-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -285,69 +239,64 @@
       }
     }
 
-    /* KARTU SLOT GAME */
+    /* KARTU SLOT GAME RINGAN */
     .game-card {
       position: relative;
-      border-radius: clamp(18px, 2.2vw, 24px);
+      border-radius: 18px;
       background: var(--bg-surface);
       border: 1px solid var(--border-glass);
-      backdrop-filter: blur(20px);
       overflow: hidden;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      transform-style: preserve-3d;
-      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+      transition: border-color 0.18s ease, transform 0.18s ease;
       touch-action: manipulation;
+      outline: none;
     }
 
-    .game-card:active {
-      transform: scale(0.99);
+    .game-card:focus-visible {
+      border-color: var(--cyan);
     }
 
-    @media (hover: hover) {
-      .game-card:hover {
-        border-color: var(--gold);
-        box-shadow: 0 22px 50px -12px rgba(0, 240, 255, 0.2), 0 0 28px rgba(245, 197, 66, 0.14);
-      }
+    .game-card:not(.is-coming-soon):hover {
+      border-color: var(--gold);
+      transform: translateY(-3px);
+    }
+
+    .game-card.is-coming-soon {
+      cursor: default;
+      opacity: 0.8;
     }
 
     .card-banner {
       position: relative;
-      height: clamp(150px, 22vw, 205px);
+      height: 165px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 30% 25%, rgba(0, 240, 255, 0.2), rgba(157, 78, 221, 0.2) 55%, rgba(10, 13, 25, 0.96) 100%);
+      background: linear-gradient(135deg, #13233a 0%, #1d1536 55%, #0f1424 100%);
     }
 
     .card-banner.banner-puzzle {
-      background: radial-gradient(circle at 70% 25%, rgba(245, 197, 66, 0.22), rgba(157, 78, 221, 0.22) 60%, rgba(10, 13, 25, 0.96) 100%);
+      background: linear-gradient(135deg, #2b2214 0%, #241538 55%, #0f1424 100%);
     }
 
     .card-banner.banner-slot {
-      background: radial-gradient(circle at 50% 25%, rgba(157, 78, 221, 0.24), rgba(0, 240, 255, 0.15) 60%, rgba(10, 13, 25, 0.96) 100%);
-    }
-
-    .banner-gradient {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(15, 19, 34, 1) 5%, transparent 72%);
+      background: linear-gradient(135deg, #1a1729 0%, #12182b 100%);
     }
 
     .card-badge {
       position: absolute;
-      top: clamp(10px, 1.5vw, 16px);
-      left: clamp(10px, 1.5vw, 16px);
+      top: 12px;
+      left: 12px;
       z-index: 2;
-      padding: 0.3rem 0.75rem;
+      padding: 0.28rem 0.7rem;
       border-radius: 999px;
-      background: rgba(4, 5, 10, 0.82);
-      backdrop-filter: blur(10px);
+      background: #080b14;
       border: 1px solid rgba(0, 240, 255, 0.35);
       color: var(--cyan);
-      font-size: clamp(0.66rem, 1.1vw, 0.72rem);
+      font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.8px;
       text-transform: uppercase;
@@ -355,45 +304,38 @@
 
     .card-tier {
       position: absolute;
-      top: clamp(10px, 1.5vw, 16px);
-      right: clamp(10px, 1.5vw, 16px);
+      top: 12px;
+      right: 12px;
       z-index: 2;
-      padding: 0.3rem 0.7rem;
+      padding: 0.28rem 0.65rem;
       border-radius: 999px;
-      background: rgba(245, 197, 66, 0.18);
-      backdrop-filter: blur(10px);
+      background: #241e11;
       border: 1px solid rgba(245, 197, 66, 0.5);
       color: var(--gold);
-      font-size: clamp(0.66rem, 1.1vw, 0.72rem);
+      font-size: 0.7rem;
       font-weight: 800;
     }
 
     .play-trigger {
       position: relative;
       z-index: 3;
-      width: clamp(54px, 7vw, 68px);
-      height: clamp(54px, 7vw, 68px);
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--gold), #ff9e00);
+      background: var(--gold);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #05060b;
-      box-shadow: 0 0 32px rgba(245, 197, 66, 0.7);
-      opacity: 0.92;
-      transform: scale(0.95);
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
     }
 
-    @media (hover: hover) {
-      .game-card:hover .play-trigger {
-        opacity: 1;
-        transform: scale(1.08);
-      }
+    .game-card.is-coming-soon .play-trigger {
+      background: #1e253b;
+      color: var(--text-secondary);
     }
 
     .card-content {
-      padding: clamp(1.1rem, 2.2vw, 1.5rem);
+      padding: 1.25rem;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -401,19 +343,18 @@
     }
 
     .card-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+      font-family: var(--font-display);
+      font-size: 1.12rem;
       font-weight: 800;
       color: #ffffff;
-      margin-bottom: 0.45rem;
-      letter-spacing: 0.4px;
+      margin-bottom: 0.4rem;
     }
 
     .card-desc {
-      font-size: clamp(0.84rem, 1.35vw, 0.92rem);
+      font-size: 0.88rem;
       color: var(--text-secondary);
-      line-height: 1.55;
-      margin-bottom: 1.2rem;
+      line-height: 1.5;
+      margin-bottom: 1.1rem;
     }
 
     .card-footer {
@@ -422,16 +363,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
-      padding-top: 0.9rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-      font-size: clamp(0.76rem, 1.2vw, 0.84rem);
+      padding-top: 0.8rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
       font-weight: 600;
     }
 
     .path-indicator {
       color: var(--text-secondary);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: clamp(0.7rem, 1.1vw, 0.78rem);
+      font-size: 0.74rem;
       word-break: break-all;
     }
 
@@ -440,55 +381,38 @@
       align-items: center;
       gap: 0.35rem;
       color: var(--gold);
-      transition: transform 0.25s ease;
     }
 
-    @media (hover: hover) {
-      .game-card:hover .launch-label {
-        transform: translateX(4px);
-      }
+    .game-card.is-coming-soon .launch-label {
+      color: var(--text-secondary);
     }
 
     .empty-state {
       grid-column: 1 / -1;
       text-align: center;
-      padding: clamp(2rem, 5vw, 3rem) 1.25rem;
-      border-radius: 20px;
+      padding: 2.5rem 1.25rem;
+      border-radius: 16px;
       border: 1px dashed var(--border-glass);
       background: var(--bg-surface);
       color: var(--text-secondary);
-      font-size: clamp(0.88rem, 1.5vw, 1rem);
+      font-size: 0.95rem;
       display: none;
     }
 
-    /* THEATER MODE (LAYAR MAIN GAME) */
+    /* THEATER MODE RINGAN (LATAR SOLID, ZERO GPU OVERHEAD) */
     .theater-overlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(3, 4, 8, 0.97);
-      backdrop-filter: blur(24px);
+      background: #04050a;
       display: none;
       flex-direction: column;
-      padding: calc(0.75rem + var(--safe-top)) calc(0.9rem + var(--safe-right)) calc(0.75rem + var(--safe-bottom)) calc(0.9rem + var(--safe-left));
-      gap: 0.65rem;
-    }
-
-    @media (min-width: 768px) {
-      .theater-overlay {
-        padding: calc(1rem + var(--safe-top)) calc(2.5% + var(--safe-right)) calc(1rem + var(--safe-bottom)) calc(2.5% + var(--safe-left));
-        gap: 0.85rem;
-      }
+      padding: calc(0.65rem + var(--safe-top)) calc(0.8rem + var(--safe-right)) calc(0.65rem + var(--safe-bottom)) calc(0.8rem + var(--safe-left));
+      gap: 0.6rem;
     }
 
     .theater-overlay.active {
       display: flex;
-      animation: theaterFade 0.22s ease;
-    }
-
-    @keyframes theaterFade {
-      from { opacity: 0; transform: scale(0.985); }
-      to { opacity: 1; transform: scale(1); }
     }
 
     .theater-header {
@@ -496,19 +420,19 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 0.6rem 1rem;
+      gap: 0.5rem 1rem;
     }
 
     .theater-info {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.55rem;
       min-width: 0;
     }
 
     .theater-info h2 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(0.95rem, 2vw, 1.2rem);
+      font-family: var(--font-display);
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
       color: var(--gold);
       white-space: nowrap;
       overflow: hidden;
@@ -526,17 +450,16 @@
       align-items: center;
       justify-content: center;
       gap: 0.35rem;
-      min-height: 38px;
-      padding: 0.45rem clamp(0.65rem, 1.5vw, 1rem);
-      border-radius: 10px;
+      min-height: 36px;
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
       border: 1px solid var(--border-glass);
-      background: rgba(255, 255, 255, 0.08);
+      background: #141a2e;
       color: #fff;
       font-family: inherit;
-      font-size: clamp(0.76rem, 1.2vw, 0.85rem);
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
       touch-action: manipulation;
     }
 
@@ -556,49 +479,18 @@
       flex: 1;
       width: 100%;
       min-height: 0;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      border-radius: clamp(12px, 1.8vw, 18px);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 12px;
       background: #000;
-      box-shadow: 0 0 50px rgba(0, 240, 255, 0.14);
-    }
-
-    /* Layar pendek / mode landscape HP atau foldable */
-    @media (max-height: 540px) and (orientation: landscape) {
-      .hero {
-        padding-top: 1.25rem;
-        padding-bottom: 0.5rem;
-      }
-
-      .hero h1 {
-        font-size: 1.5rem;
-      }
-
-      .card-banner {
-        height: 130px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
     }
   </style>
 </head>
 <body>
-
-  <!-- Efek Cahaya Aurora & Kanvas Partikel Latar Belakang -->
-  <div class="ambient-glow glow-1"></div>
-  <div class="ambient-glow glow-2"></div>
-  <div class="ambient-glow glow-3"></div>
-  <canvas id="particleCanvas"></canvas>
-
-  <!-- NAVBAR RESPONSIF -->
+  <!-- NAVBAR -->
   <header>
     <a href="#" class="brand">
       <i data-lucide="crown" class="brand-icon"></i>
-      AETHERIA NEXUS
+      AETHERIA <span>NEXUS</span>
     </a>
 
     <div class="nav-controls">
@@ -612,12 +504,12 @@
   <!-- HERO SECTION -->
   <section class="hero">
     <div class="vip-pill">
-      <i data-lucide="sparkles" style="width: 15px; height: 15px;"></i>
-      Next-Gen Web Arcade Suite
+      <i data-lucide="zap" style="width: 14px; height: 14px;"></i>
+      Lite Performance Mode • Optimal RAM 2GB
     </div>
     <h1>Arena Game <span>Tanpa Batas</span></h1>
     <p>
-      Pilih dan mainkan koleksi game HTML5 eksklusif langsung di peramban dengan tampilan layar penuh berkecepatan tinggi.
+      Pilih dan mainkan koleksi game HTML5 langsung di peramban dengan mode hemat memori berkecepatan tinggi.
     </p>
   </section>
 
@@ -637,26 +529,23 @@
     </button>
   </nav>
 
-  <!-- PEMBUKA ARENA GRID GAME -->
-  <main class="arena-container">
+  <!-- ARENA GRID GAME -->
+  <main class="arena-container" id="mainLobby">
     <div class="game-grid" id="gameGrid">
+
       <!-- SLOT 1: LABIRIN -->
       <div class="game-card"
-           data-tilt
-           data-tilt-max="7"
-           data-tilt-speed="400"
-           data-tilt-glare
-           data-tilt-max-glare="0.22"
-           data-category="puzzle"
-           data-title="Labirin"
-           data-url="Labirin/index.html"
+           tabindex="0"
+           role="button"
+           data-category="Puzzle"
+           data-title="Neo_Maze.html"
+           data-url="Neo_Maze.html"
            onclick="openGame(this)">
         <div class="card-banner banner-puzzle">
           <span class="card-badge">Puzzle</span>
           <span class="card-tier">★ VIP</span>
-          <div class="banner-gradient"></div>
           <div class="play-trigger">
-            <i data-lucide="play" style="width: 26px; height: 26px; fill: currentColor;"></i>
+            <i data-lucide="play" style="width: 24px; height: 24px; fill: currentColor;"></i>
           </div>
         </div>
         <div class="card-content">
@@ -665,7 +554,7 @@
             <p class="card-desc">Uji ketajaman logika dan navigasi Anda untuk menembus lorong labirin penuh misteri.</p>
           </div>
           <div class="card-footer">
-            <span class="path-indicator">/Labirin/index.html</span>
+            <span class="path-indicator">Neo_Maze.html</span>
             <span class="launch-label">Mainkan <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i></span>
           </div>
         </div>
@@ -673,11 +562,8 @@
 
       <!-- SLOT 2: LAGA CACING -->
       <div class="game-card"
-           data-tilt
-           data-tilt-max="7"
-           data-tilt-speed="400"
-           data-tilt-glare
-           data-tilt-max-glare="0.22"
+           tabindex="0"
+           role="button"
            data-category="arcade"
            data-title="Laga Cacing"
            data-url="Laga_Cacing.html"
@@ -685,9 +571,8 @@
         <div class="card-banner">
           <span class="card-badge">Arcade</span>
           <span class="card-tier">🔥 HOT</span>
-          <div class="banner-gradient"></div>
           <div class="play-trigger">
-            <i data-lucide="play" style="width: 26px; height: 26px; fill: currentColor;"></i>
+            <i data-lucide="play" style="width: 24px; height: 24px; fill: currentColor;"></i>
           </div>
         </div>
         <div class="card-content">
@@ -704,21 +589,17 @@
 
       <!-- SLOT 3: NEON WORM -->
       <div class="game-card"
-           data-tilt
-           data-tilt-max="7"
-           data-tilt-speed="400"
-           data-tilt-glare
-           data-tilt-max-glare="0.22"
+           tabindex="0"
+           role="button"
            data-category="arcade"
            data-title="Neon Worm"
-           data-url="Neon-Worm/index.html"
+           data-url="Neon_Worm.html"
            onclick="openGame(this)">
         <div class="card-banner">
           <span class="card-badge">Arcade</span>
           <span class="card-tier">⚡ PRO</span>
-          <div class="banner-gradient"></div>
           <div class="play-trigger">
-            <i data-lucide="play" style="width: 26px; height: 26px; fill: currentColor;"></i>
+            <i data-lucide="play" style="width: 24px; height: 24px; fill: currentColor;"></i>
           </div>
         </div>
         <div class="card-content">
@@ -727,19 +608,18 @@
             <p class="card-desc">Aksi cacing bercahaya neon futuristik dengan kecepatan refleks tinggi di dunia siber.</p>
           </div>
           <div class="card-footer">
-            <span class="path-indicator">/Neon-Worm/index.html</span>
+            <span class="path-indicator">Neon_Worm.html</span>
             <span class="launch-label">Mainkan <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i></span>
           </div>
         </div>
       </div>
 
       <!-- SLOT 4: TEMPLATE GAME BARU -->
-      <div class="game-card"
-           data-tilt
-           data-tilt-max="7"
-           data-tilt-speed="400"
-           data-tilt-glare
-           data-tilt-max-glare="0.22"
+      <div class="game-card is-coming-soon"
+           tabindex="0"
+           role="button"
+           aria-disabled="true"
+           data-coming-soon="true"
            data-category="arcade"
            data-title="Slot Ekspansi"
            data-url="Nama-Folder-Baru/index.html"
@@ -747,19 +627,18 @@
         <div class="card-banner banner-slot">
           <span class="card-badge">Segera Hadir</span>
           <span class="card-tier">✦ NEW</span>
-          <div class="banner-gradient"></div>
           <div class="play-trigger">
-            <i data-lucide="play" style="width: 26px; height: 26px; fill: currentColor;"></i>
+            <i data-lucide="lock" style="width: 22px; height: 22px;"></i>
           </div>
         </div>
         <div class="card-content">
           <div>
             <h3 class="card-title">Slot Ekspansi</h3>
-            <p class="card-desc">Salin blok kode kartu ini dan ubah atribut data-url ke folder game HTML5 baru Anda.</p>
+            <p class="card-desc">Salin blok kode kartu ini, hapus atribut data-coming-soon, dan arahkan data-url ke folder game baru Anda.</p>
           </div>
           <div class="card-footer">
             <span class="path-indicator">/Nama-Folder-Baru/index.html</span>
-            <span class="launch-label">Mainkan <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i></span>
+            <span class="launch-label">Terkunci</span>
           </div>
         </div>
       </div>
@@ -767,27 +646,32 @@
       <div class="empty-state" id="emptyState">
         Tidak ada game yang cocok dengan filter atau kata kunci pencarian Anda.
       </div>
+
     </div>
   </main>
 
-  <!-- THEATER MODE OVERLAY (LAYAR MAIN GAME) -->
-  <div class="theater-overlay" id="theaterOverlay">
+  <!-- THEATER MODE OVERLAY -->
+  <div class="theater-overlay" id="theaterOverlay" aria-hidden="true">
     <div class="theater-header">
       <div class="theater-info">
-        <i data-lucide="gamepad-2" style="color: var(--cyan); width: 22px; height: 22px; flex-shrink: 0;"></i>
+        <i data-lucide="gamepad-2" style="color: var(--cyan); width: 20px; height: 20px; flex-shrink: 0;"></i>
         <h2 id="theaterTitle">Nama Game</h2>
       </div>
       <div class="theater-controls">
+        <button class="btn-theater" onclick="openInNewTab()" title="Buka di Tab Baru (Paling Ringan)">
+          <i data-lucide="external-link" style="width: 15px; height: 15px;"></i>
+          Tab Baru
+        </button>
         <button class="btn-theater" onclick="reloadGame()" title="Muat Ulang Game">
-          <i data-lucide="rotate-ccw" style="width: 16px; height: 16px;"></i>
+          <i data-lucide="rotate-ccw" style="width: 15px; height: 15px;"></i>
           Muat Ulang
         </button>
         <button class="btn-theater" onclick="toggleFullscreen()" title="Layar Penuh">
-          <i data-lucide="maximize" style="width: 16px; height: 16px;"></i>
+          <i data-lucide="maximize" style="width: 15px; height: 15px;"></i>
           Layar Penuh
         </button>
         <button class="btn-theater close" onclick="closeGame()" title="Tutup Game">
-          <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+          <i data-lucide="x" style="width: 15px; height: 15px;"></i>
           Tutup
         </button>
       </div>
@@ -795,16 +679,9 @@
     <iframe class="theater-frame" id="theaterFrame" src="" allow="fullscreen; autoplay" allowfullscreen></iframe>
   </div>
 
-  <!-- Efek 3D Tilt Interaktif (diaktifkan hanya pada perangkat pointer/hover) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
-
   <script>
     if (window.lucide) {
       lucide.createIcons();
-    }
-
-    if (window.VanillaTilt && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      VanillaTilt.init(document.querySelectorAll('[data-tilt]'));
     }
 
     const overlay = document.getElementById('theaterOverlay');
@@ -814,6 +691,10 @@
     const filterBtns = document.querySelectorAll('.filter-btn');
     const cards = document.querySelectorAll('.game-card');
     const emptyState = document.getElementById('emptyState');
+    const mainLobby = document.getElementById('mainLobby');
+    const headerEl = document.querySelector('header');
+    const heroEl = document.querySelector('.hero');
+    const filterBarEl = document.querySelector('.filter-bar');
 
     let currentGameUrl = '';
     let activeCategory = 'all';
@@ -829,8 +710,8 @@
 
         const matchesCategory = activeCategory === 'all' || cat === activeCategory;
         const matchesKeyword = !keyword || title.includes(keyword) || desc.includes(keyword);
-
         const shouldShow = matchesCategory && matchesKeyword;
+
         card.style.display = shouldShow ? 'flex' : 'none';
         if (shouldShow) visibleCount += 1;
       });
@@ -839,13 +720,40 @@
     }
 
     function openGame(card) {
-      currentGameUrl = card.getAttribute('data-url');
-      const gameTitle = card.getAttribute('data-title');
-      titleEl.textContent = gameTitle;
+      if (card.getAttribute('data-coming-soon') === 'true') return;
+
+      const url = card.getAttribute('data-url');
+      if (!url) return;
+
+      currentGameUrl = url;
+      titleEl.textContent = card.getAttribute('data-title');
       frame.src = currentGameUrl;
+
+      // Sembunyikan elemen lobi dari render tree agar GPU fokus 100% ke game
+      headerEl.style.display = 'none';
+      heroEl.style.display = 'none';
+      filterBarEl.style.display = 'none';
+      mainLobby.style.display = 'none';
+
       overlay.classList.add('active');
-      document.body.style.overflow = 'hidden';
+      overlay.setAttribute('aria-hidden', 'false');
     }
+
+    function openInNewTab() {
+      if (!currentGameUrl) return;
+      const urlToOpen = currentGameUrl;
+      closeGame();
+      window.open(urlToOpen, '_blank', 'noopener');
+    }
+
+    cards.forEach(card => {
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openGame(card);
+        }
+      });
+    });
 
     function reloadGame() {
       if (!currentGameUrl) return;
@@ -860,9 +768,15 @@
         document.exitFullscreen().catch(() => {});
       }
       overlay.classList.remove('active');
+      overlay.setAttribute('aria-hidden', 'true');
       frame.src = '';
       currentGameUrl = '';
-      document.body.style.overflow = '';
+
+      // Tampilkan kembali lobi
+      headerEl.style.display = 'flex';
+      heroEl.style.display = 'block';
+      filterBarEl.style.display = 'flex';
+      mainLobby.style.display = 'block';
     }
 
     document.addEventListener('keydown', (e) => {
@@ -892,64 +806,6 @@
     });
 
     searchInput.addEventListener('input', applyFilters);
-
-    // Animasi Partikel Bintang Melayang (menyesuaikan jumlah partikel dengan lebar layar)
-    const canvas = document.getElementById('particleCanvas');
-    const ctx = canvas.getContext('2d');
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let particles = [];
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      initParticles();
-    }
-
-    class Particle {
-      constructor() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.size = Math.random() * 1.8 + 0.4;
-        this.speedX = (Math.random() - 0.5) * 0.35;
-        this.speedY = (Math.random() - 0.5) * 0.35;
-        this.color = Math.random() > 0.5 ? 'rgba(0, 240, 255, 0.45)' : 'rgba(245, 197, 66, 0.4)';
-      }
-      update() {
-        this.x += this.speedX;
-        this.y += this.speedY;
-        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
-        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
-      }
-      draw() {
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    function initParticles() {
-      const count = window.innerWidth < 600 ? 30 : window.innerWidth < 1200 ? 50 : 75;
-      particles = Array.from({ length: count }, () => new Particle());
-      if (prefersReducedMotion) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => p.draw());
-      }
-    }
-
-    function animateParticles() {
-      if (prefersReducedMotion) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach(p => {
-        p.update();
-        p.draw();
-      });
-      requestAnimationFrame(animateParticles);
-    }
-
-    window.addEventListener('resize', resizeCanvas, { passive: true });
-    resizeCanvas();
-    animateParticles();
   </script>
 </body>
 </html>
